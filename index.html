@@ -10,9 +10,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>쏠라포스 현장 일정 캘린더</title>
 
+    <!-- 애플 터치 아이콘 -->
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23ffffff'/%3E%3Ctext x='16' y='100' fill='%231c1917' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='35' letter-spacing='-1.2'%3Esolar%3Ctspan fill='%23e63917'%3EPOS%3C/tspan%3E%3C/text%3E%3Ctext x='24' y='138' fill='%23475569' font-family='sans-serif' font-weight='700' font-size='19'%3E쏠라포스 일정%3C/text%3E%3C/svg%3E">
     <link id="pwaManifestLink" rel="manifest" href="">
 
+    <!-- 인라인 PWA 매니페스트 등록 -->
     <script>
         (function() {
             try {
@@ -31,15 +33,16 @@
                         { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
                     ]
                 };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const encodedManifest = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
                 const manifestEl = document.getElementById('pwaManifestLink');
-                if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+                if (manifestEl) manifestEl.href = encodedManifest;
             } catch (err) {
                 console.warn('Manifest 등록 건너뜀:', err);
             }
         })();
     </script>
 
+    <!-- 스타일 정의 -->
     <style>
         *, ::before, ::after {
             box-sizing: border-box;
@@ -81,14 +84,12 @@
         .justify-between { justify-content: space-between; }
         .justify-center { justify-content: center; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-        .gap-0\.5 { gap: 0.125rem; }
         .gap-1 { gap: 0.25rem; }
         .gap-1\.5 { gap: 0.375rem; }
         .gap-2 { gap: 0.5rem; }
-        .gap-2\.5 { gap: 0.625rem; }
         .gap-3 { gap: 0.75rem; }
+        .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
         .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
         .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
         .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
@@ -99,7 +100,6 @@
         .sticky { position: sticky; }
         .fixed { position: fixed; }
         .relative { position: relative; }
-        .absolute { position: absolute; }
         .inset-0 { inset: 0; }
         .top-0 { top: 0; }
         .top-14 { top: 3.5rem; }
@@ -126,10 +126,8 @@
         .h-3\.5 { height: 0.875rem; }
         .h-4 { height: 1rem; }
         .h-5 { height: 1.25rem; }
-        .h-6 { height: 1.5rem; }
         .min-w-0 { min-width: 0; }
         .max-w-lg { max-width: 32rem; }
-        .max-h-40 { max-height: 10rem; }
         .max-h-44 { max-height: 11rem; }
         .max-h-60 { max-height: 15rem; }
         .max-h-\[85vh\] { max-height: 85vh; }
@@ -137,7 +135,6 @@
         .mx-auto { margin-left: auto; margin-right: auto; }
 
         .p-1\.5 { padding: 0.375rem; }
-        .p-2 { padding: 0.5rem; }
         .p-2\.5 { padding: 0.625rem; }
         .p-3 { padding: 0.75rem; }
         .p-4 { padding: 1rem; }
@@ -156,14 +153,15 @@
         .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
         .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
         .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-        .pt-1 { padding-top: 0.25rem; }
+        .pt-0\.5 { padding-top: 0.125rem; }
         .pt-1\.5 { padding-top: 0.375rem; }
         .pt-2 { padding-top: 0.5rem; }
         .pt-2\.5 { padding-top: 0.625rem; }
         .pt-3 { padding-top: 0.75rem; }
         .pb-1 { padding-bottom: 0.25rem; }
         .pb-2 { padding-bottom: 0.5rem; }
-        .mt-0\.5 { margin-top: 0.125rem; }
+        .mb-0\.5 { margin-bottom: 0.125rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
         .mt-1 { margin-top: 0.25rem; }
         .mt-1\.5 { margin-top: 0.375rem; }
 
@@ -179,10 +177,11 @@
         .font-bold { font-weight: 700; }
         .text-center { text-align: center; }
         .text-left { text-align: left; }
+        .text-right { text-align: right; }
         .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .whitespace-nowrap { white-space: nowrap; }
         .whitespace-pre-wrap { white-space: pre-wrap; }
-        .inline-block { display: inline-block; }
+        .cursor-pointer { cursor: pointer; }
 
         .border { border-width: 1px; }
         .border-t { border-top-width: 1px; }
@@ -197,12 +196,14 @@
         .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
         .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,0.18); }
         .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
         .overflow-y-auto { overflow-y: auto; }
 
         .bg-white { background-color: #ffffff; }
         .bg-slate-50 { background-color: #f8fafc; }
+        .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
+        .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
         .bg-slate-100 { background-color: #f1f5f9; }
-        .bg-slate-200 { background-color: #e2e8f0; }
         .bg-slate-900 { background-color: #0f172a; }
         .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
         .bg-amber-50 { background-color: #fffbeb; }
@@ -217,7 +218,7 @@
         .bg-purple-500 { background-color: #a855f7; }
         .bg-rose-50 { background-color: #fff1f2; }
         .bg-rose-500 { background-color: #f43f5e; }
-        .bg-rose-600 { background-color: #e11d48; }
+        .opacity-60 { opacity: 0.6; }
         .opacity-75 { opacity: 0.75; }
 
         .text-white { color: #ffffff; }
@@ -237,6 +238,7 @@
         .text-rose-500 { color: #f43f5e; }
         .text-rose-600 { color: #e11d48; }
         .text-blue-500 { color: #3b82f6; }
+        .text-blue-600 { color: #2563eb; }
 
         .border-slate-100 { border-color: #f1f5f9; }
         .border-slate-200 { border-color: #e2e8f0; }
@@ -245,13 +247,12 @@
         .border-amber-200 { border-color: #fde68a; }
         .border-amber-500 { border-color: #f59e0b; }
         .border-emerald-200 { border-color: #a7f3d0; }
-        .border-sky-200 { border-color: #bae6fd; }
-        .border-purple-200 { border-color: #e9d5ff; }
         .border-rose-200 { border-color: #fecdd3; }
 
         html.dark .dark\:bg-zinc-900 { background-color: #18181b; }
-        html.dark .dark\:bg-zinc-950 { background-color: #09090b; }
+        html.dark .dark\:bg-zinc-950\/50 { background-color: rgba(9, 9, 11, 0.5); }
         html.dark .dark\:bg-zinc-800 { background-color: #27272a; }
+        html.dark .dark\:bg-zinc-800\/60 { background-color: rgba(39, 39, 42, 0.6); }
         html.dark .dark\:bg-zinc-100 { background-color: #f4f4f5; }
         html.dark .dark\:bg-amber-950\/50 { background-color: rgba(69, 26, 3, 0.5); }
         html.dark .dark\:bg-emerald-950\/50 { background-color: rgba(2, 44, 34, 0.5); }
@@ -269,6 +270,7 @@
         html.dark .dark\:text-amber-400 { color: #fbbf24; }
         html.dark .dark\:text-emerald-400 { color: #34d399; }
         html.dark .dark\:text-sky-300 { color: #7dd3fc; }
+        html.dark .dark\:text-sky-400 { color: #38bdf8; }
         html.dark .dark\:text-purple-300 { color: #d8b4fe; }
         html.dark .dark\:text-rose-400 { color: #fb7185; }
         html.dark .dark\:border-zinc-800 { border-color: #27272a; }
@@ -374,9 +376,8 @@
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">협력업체 중복 선택</span>
                             <button type="button" onclick="resetDraftFilter('team')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
                         </div>
-                        <div id="teamAdminAddRow" class="hidden flex items-center gap-1.5" onclick="event.stopPropagation()">
+                        <div id="teamAdminAddRow" class="hidden flex items-center gap-1.5">
                             <input type="text" id="newTeamInput" placeholder="새 협력업체 입력"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomFilterItem('team');}"
                                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
                             <button type="button" onclick="addCustomFilterItem('team')"
                                 class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 text-white text-xs font-bold shrink-0">
@@ -412,9 +413,8 @@
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">일정 구분 중복 선택</span>
                             <button type="button" onclick="resetDraftFilter('category')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
                         </div>
-                        <div id="categoryAdminAddRow" class="hidden flex items-center gap-1.5" onclick="event.stopPropagation()">
+                        <div id="categoryAdminAddRow" class="hidden flex items-center gap-1.5">
                             <input type="text" id="newCategoryInput" placeholder="새 일정 구분 입력"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomFilterItem('category');}"
                                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
                             <button type="button" onclick="addCustomFilterItem('category')"
                                 class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 text-white text-xs font-bold shrink-0">
@@ -525,7 +525,7 @@
                 <span>현장 관리</span>
             </button>
 
-            <button type="button" onclick="openEventSheet(null, selectedDateStr)"
+            <button type="button" onclick="openEventSheet(null, selectedDateStr, 'CONFIRMED')"
                 class="flex-1 py-3 px-4 rounded-2xl bg-amber-500 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -815,6 +815,13 @@
         let currentYear = now.getFullYear();
         let currentMonth = now.getMonth();
         let selectedDateStr = formatDateISO(now);
+        window.selectedDateStr = selectedDateStr;
+
+        function syncSelectedDateGlobals() {
+            window.currentYear = currentYear;
+            window.currentMonth = currentMonth;
+            window.selectedDateStr = selectedDateStr;
+        }
 
         function getCategoryDotClass(cat) {
             const colorCycle = ['bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-purple-500', 'bg-sky-500'];
@@ -1409,13 +1416,13 @@
                 container.innerHTML = teams.map(team => {
                     const checked = draftTeams.has(team);
                     const canDelete = isAdmin && teams.length > 1;
-                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800">
-                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer" onclick="event.stopPropagation()">
+                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg">
+                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer">
                             <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapeAttr(team)}', this.checked)"
-                                class="w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+                                class="w-4 h-4 rounded cursor-pointer shrink-0">
                             <span class="truncate">${escapeHtml(team)}</span>
                         </label>
-                        ${canDelete ? `<button type="button" onclick="event.stopPropagation(); removeCustomFilterItem('team', '${escapeAttr(team)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
+                        ${canDelete ? `<button type="button" onclick="removeCustomFilterItem('team', '${escapeAttr(team)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
                     </div>`;
                 }).join('');
             } else {
@@ -1424,16 +1431,16 @@
                 container.innerHTML = eventCategoriesList.map(cat => {
                     const checked = draftCategories.has(cat);
                     const canDelete = isAdmin && eventCategoriesList.length > 1;
-                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800">
-                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer" onclick="event.stopPropagation()">
+                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg">
+                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer">
                             <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapeAttr(cat)}', this.checked)"
-                                class="w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+                                class="w-4 h-4 rounded cursor-pointer shrink-0">
                             <span class="inline-flex items-center gap-1.5 truncate">
                                 <span class="w-2 h-2 rounded-full ${getCategoryDotClass(cat)} shrink-0"></span>
                                 <span class="truncate">${escapeHtml(cat)}</span>
                             </span>
                         </label>
-                        ${canDelete ? `<button type="button" onclick="event.stopPropagation(); removeCustomFilterItem('category', '${escapeAttr(cat)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
+                        ${canDelete ? `<button type="button" onclick="removeCustomFilterItem('category', '${escapeAttr(cat)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
                     </div>`;
                 }).join('');
             }
@@ -1707,7 +1714,7 @@
             const isAdmin = accessMode === 'admin';
             const clickAttr = isAdmin ? `onclick="openEventSheet('${ev.id}')"` : `onclick="openViewDetailModal('${ev.id}')"`;
 
-            return `<div ${clickAttr} class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 hover:border-amber-400 transition cursor-pointer space-y-1.5">
+            return `<div ${clickAttr} class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 transition cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
@@ -1731,6 +1738,7 @@
                 currentYear = y;
                 currentMonth = m - 1;
             }
+            syncSelectedDateGlobals();
             renderAll();
         }
 
@@ -1746,6 +1754,7 @@
             const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
             const curDay = Math.min(Number(selectedDateStr.split('-')[2] || 1), maxDay);
             selectedDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(curDay).padStart(2, '0')}`;
+            syncSelectedDateGlobals();
             renderAll();
         }
 
@@ -1754,14 +1763,21 @@
             currentYear = t.getFullYear();
             currentMonth = t.getMonth();
             selectedDateStr = formatDateISO(t);
+            syncSelectedDateGlobals();
             renderAll();
         }
 
         function updateBottomBarLabel() {
             const label = document.getElementById('bottomActionLabel');
-            if (!label || !selectedDateStr) return;
-            const [, m, d] = selectedDateStr.split('-').map(Number);
-            const dateObj = new Date(Number(selectedDateStr.split('-')[0]), m - 1, d);
+            if (!label) return;
+            const dateVal = window.selectedDateStr || selectedDateStr || formatDateISO(new Date());
+            const parts = dateVal.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) {
+                label.textContent = '현장 일정 등록';
+                return;
+            }
+            const [y, m, d] = parts;
+            const dateObj = new Date(y, m - 1, d);
             const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
             label.textContent = `${m}/${d}(${weekNames[dateObj.getDay()]}) 일정 등록`;
         }
@@ -1774,41 +1790,55 @@
             }
 
             const modal = document.getElementById('eventSheetModal');
+            if (!modal) return;
             const deleteBtn = document.getElementById('btnDeleteEvent');
             const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const resolvedType = (typeof defaultType === 'string' && defaultType) ? defaultType : 'CONFIRMED';
+
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
 
             if (eventId) {
                 const ev = calendarEventsData.find(item => item.id === eventId);
                 if (!ev) return;
-                document.getElementById('sheetTitle').textContent = '현장 일정 수정';
-                document.getElementById('editEventId').value = ev.id;
-                document.getElementById('inputProjectId').value = ev.projectId || '';
-                document.getElementById('inputProjectSearch').value = ev.projectName || '';
+                setText('sheetTitle', '현장 일정 수정');
+                setVal('editEventId', ev.id);
+                setVal('inputProjectId', ev.projectId || '');
+                setVal('inputProjectSearch', ev.projectName || '');
                 renderCategoryChips(ev.category || eventCategoriesList[0] || '미팅');
                 setScheduleType(ev.scheduleType || 'CONFIRMED');
-                document.getElementById('inputStartDate').value = ev.startDate || selectedDateStr;
-                document.getElementById('inputEndDate').value = ev.endDate || ev.startDate || selectedDateStr;
-                document.getElementById('inputTitle').value = ev.title || '';
-                document.getElementById('inputObserver').value = ev.observer || '';
-                document.getElementById('inputMemo').value = ev.memo || '';
-                deleteBtn.classList.remove('hidden');
+                const baseDate = window.selectedDateStr || selectedDateStr || formatDateISO(new Date());
+                setVal('inputStartDate', ev.startDate || baseDate);
+                setVal('inputEndDate', ev.endDate || ev.startDate || baseDate);
+                setVal('inputTitle', ev.title || '');
+                setVal('inputObserver', ev.observer || '');
+                setVal('inputMemo', ev.memo || '');
+                if (deleteBtn) deleteBtn.classList.remove('hidden');
             } else {
-                document.getElementById('sheetTitle').textContent = '새 쏠라포스 현장 일정 등록';
-                document.getElementById('editEventId').value = '';
-                document.getElementById('inputProjectId').value = '';
-                document.getElementById('inputProjectSearch').value = '';
+                setText('sheetTitle', '새 쏠라포스 현장 일정 등록');
+                setVal('editEventId', '');
+                setVal('inputProjectId', '');
+                setVal('inputProjectSearch', '');
                 renderCategoryChips(eventCategoriesList[0] || '미팅');
-                setScheduleType(defaultType);
-                const targetDate = prefillDate || selectedDateStr || `${monthKey}-01`;
-                document.getElementById('inputStartDate').value = targetDate;
-                document.getElementById('inputEndDate').value = targetDate;
-                document.getElementById('inputTitle').value = '';
-                document.getElementById('inputObserver').value = '';
-                document.getElementById('inputMemo').value = '';
-                deleteBtn.classList.add('hidden');
+                setScheduleType(resolvedType);
+                const fallbackDate = window.selectedDateStr || selectedDateStr || `${monthKey}-01`;
+                const targetDate = (typeof prefillDate === 'string' && prefillDate) ? prefillDate : fallbackDate;
+                setVal('inputStartDate', targetDate);
+                setVal('inputEndDate', targetDate);
+                setVal('inputTitle', '');
+                setVal('inputObserver', '');
+                setVal('inputMemo', '');
+                if (deleteBtn) deleteBtn.classList.add('hidden');
             }
 
-            document.getElementById('projectDropdown').classList.add('hidden');
+            const dropdown = document.getElementById('projectDropdown');
+            if (dropdown) dropdown.classList.add('hidden');
             modal.classList.remove('hidden');
         }
 
@@ -1878,7 +1908,7 @@
                 </div>`;
             } else {
                 dropdown.innerHTML = matched.map(p => `<button type="button" onclick="selectProjectFromDropdown('${p.id}')"
-                    class="w-full px-3 py-2 text-left hover:bg-amber-50 dark:hover:bg-zinc-700 border-b last:border-b-0 border-slate-100 dark:border-zinc-700/60">
+                    class="w-full px-3 py-2 text-left border-b last:border-b-0 border-slate-100 dark:border-zinc-700/60">
                     <div class="text-xs font-bold text-slate-800 dark:text-zinc-100">${escapeHtml(p.name)}</div>
                     <div class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.constructionTeam || '')} · ${escapeHtml(p.address || '')}</div>
                 </button>`).join('');
@@ -1962,6 +1992,7 @@
                 const [sy, sm] = startDate.split('-').map(Number);
                 currentYear = sy;
                 currentMonth = sm - 1;
+                syncSelectedDateGlobals();
             }
 
             renderAll();
@@ -2173,6 +2204,7 @@
             if (savedTheme) document.documentElement.classList.add('dark');
             updateThemeIcons(savedTheme);
 
+            syncSelectedDateGlobals();
             loadLocalFallbackData();
             renderLegendBar();
             renderCategoryChips('미팅');
