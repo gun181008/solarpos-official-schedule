@@ -77,6 +77,7 @@
         .inline-flex { display: inline-flex; }
         .grid { display: grid; }
         .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
         .flex-1 { flex: 1 1 0%; }
         .shrink-0 { flex-shrink: 0; }
         .items-center { align-items: center; }
@@ -2181,57 +2182,67 @@
             cells.forEach((cell, idx) => {
                 const dateStr = `${cell.year}-${String(cell.month + 1).padStart(2, '0')}-${String(cell.day).padStart(2, '0')}`;
                 const dayOfWeek = idx % 7;
-                const isSelected = dateStr === selectedDateStr;
                 const isToday = dateStr === todayStr;
-
+                const isSelected = dateStr === selectedDateStr;
                 const dayEvents = filteredEvents.filter(ev => dateStr >= ev.startDate && dateStr <= ev.endDate);
 
-                const cellDiv = document.createElement('div');
-                cellDiv.className = `cal-cell cursor-pointer border-slate-200 dark:border-zinc-800 ${isSelected ? 'selected' : ''} ${!cell.isCurrentMonth ? 'bg-slate-50/70 dark:bg-zinc-950/50 opacity-60' : 'bg-white dark:bg-zinc-900'}`;
+                const cellDiv = document.createElement('button');
+                cellDiv.type = 'button';
                 cellDiv.onclick = () => selectDate(dateStr);
+                cellDiv.className = `cal-cell text-left border-slate-100 dark:border-zinc-800 ${cell.isCurrentMonth ? '' : 'opacity-60'} ${isSelected ? 'selected' : ''}`;
 
-                let numColor = 'text-slate-800 dark:text-zinc-200';
-                if (dayOfWeek === 0) numColor = 'text-rose-600 dark:text-rose-400';
-                else if (dayOfWeek === 6) numColor = 'text-blue-600 dark:text-sky-400';
+                let dateColorClass = 'text-slate-800 dark:text-zinc-200';
+                if (dayOfWeek === 0) dateColorClass = 'text-rose-500';
+                else if (dayOfWeek === 6) dateColorClass = 'text-blue-500';
 
                 const numBadge = isToday
                     ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold">${cell.day}</span>`
-                    : `<span class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold ${numColor}">${cell.day}</span>`;
+                    : `<span class="text-xs font-bold ${dateColorClass} px-0.5">${cell.day}</span>`;
 
-                // 일정 구분별 건수 집계 후 최대 5줄까지 모두 표시 (생략 없이 전부 노출)
+                // 일정 구분별 건수 집계 ('기타' 제외) 후 색상 동그라미 + 숫자 뱃지로 표시
                 const categoryCountMap = new Map();
+                const etcEvents = [];
                 dayEvents.forEach(ev => {
                     const cat = ev.category || '기타';
-                    categoryCountMap.set(cat, (categoryCountMap.get(cat) || 0) + 1);
+                    if (cat === '기타') {
+                        etcEvents.push(ev);
+                    } else {
+                        categoryCountMap.set(cat, (categoryCountMap.get(cat) || 0) + 1);
+                    }
                 });
 
+                const nonEtcCategories = eventCategoriesList.filter(cat => cat !== '기타');
                 const orderedCategories = [
-                    ...eventCategoriesList.filter(cat => categoryCountMap.has(cat)),
-                    ...[...categoryCountMap.keys()].filter(cat => !eventCategoriesList.includes(cat))
+                    ...nonEtcCategories.filter(cat => categoryCountMap.has(cat)),
+                    ...[...categoryCountMap.keys()].filter(cat => !nonEtcCategories.includes(cat))
                 ];
 
-                const previewItems = orderedCategories.slice(0, 5).map(cat => {
+                // 각 일정 구분(미팅·실측·시공·AS)별로 한 줄씩 분리하고, 같은 색상 동그라미끼리 간격을 두고 배치
+                const previewItems = orderedCategories.map(cat => {
                     const count = categoryCountMap.get(cat);
                     const dotClass = getCategoryDotClass(cat);
-                    return `<div class="flex items-center gap-1 px-1 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[10px] font-semibold text-slate-700 dark:text-zinc-200 truncate leading-none">
-                        <span class="w-1.5 h-1.5 rounded-full ${dotClass} shrink-0"></span>
-                        <span class="truncate">${escapeHtml(cat)} ${count}건</span>
+                    const dotsHtml = Array.from({ length: count }, () =>
+                        `<span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>`
+                    ).join('');
+                    return `<div title="${escapeAttr(cat)} ${count}건" class="flex flex-wrap items-center gap-1">${dotsHtml}</div>`;
+                }).join('');
+
+                const etcDotClass = getCategoryDotClass('기타');
+                const etcPreviewItems = etcEvents.map(ev => {
+                    const labelText = ev.projectName || ev.title || '기타';
+                    return `<div title="${escapeAttr(labelText)}" class="w-full min-w-0 flex items-center gap-1 px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/50 text-[10px] font-bold text-purple-700 dark:text-purple-300 leading-tight">
+                        <span class="w-1.5 h-1.5 rounded-full ${etcDotClass} shrink-0"></span>
+                        <span class="truncate">${escapeHtml(labelText)}</span>
                     </div>`;
                 }).join('');
 
-                const extraBadge = orderedCategories.length > 5
-                    ? `<span class="text-[9px] font-bold text-amber-600 dark:text-amber-400 px-1">+${orderedCategories.length - 5}종</span>`
-                    : '';
-
                 cellDiv.innerHTML = `
-                    <div class="flex items-center justify-between mb-0.5">
+                    <div class="flex items-center justify-between mb-1">
                         ${numBadge}
                         ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400 dark:text-zinc-500">${dayEvents.length}</span>` : ''}
                     </div>
-                    <div class="space-y-0.5">
-                        ${previewItems}
-                        ${extraBadge}
-                    </div>
+                    ${previewItems ? `<div class="space-y-1 px-0.5">${previewItems}</div>` : ''}
+                    ${etcPreviewItems ? `<div class="mt-1 space-y-0.5 w-full min-w-0">${etcPreviewItems}</div>` : ''}
                 `;
                 grid.appendChild(cellDiv);
             });
