@@ -777,7 +777,18 @@
         let db = null;
         let auth = null;
         let currentUser = null;
-        let appId = typeof __app_id !== 'undefined' ? __app_id : 'solarpos-default-app';
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'solarpos-official-schedule';
+
+        // 쏠라포스 전용 Firebase 실시간 클라우드 설정
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCx188UZ4sAnG-415ww5tgu1I5DSdFHDHU",
+            authDomain: "solarpos-schedule.firebaseapp.com",
+            projectId: "solarpos-schedule",
+            storageBucket: "solarpos-schedule.firebasestorage.app",
+            messagingSenderId: "753474954838",
+            appId: "1:753474954838:web:d9ff626e68efa529313df7",
+            measurementId: "G-RYQECBJZZ0"
+        };
 
         let projectsData = [];
         let calendarEventsData = [];
@@ -981,17 +992,10 @@
         // 실시간 클라우드 구독 시작 (관리자용 & 보기 전용 실시간 공유)
         async function initRealtimeCloud() {
             try {
-                if (typeof __firebase_config === 'undefined') {
-                    const { sampleProjects, sampleEvents } = getDefaultSolarposData();
-                    projectsData = sampleProjects;
-                    calendarEventsData = sampleEvents;
-                    updateConstructionTeamOptions();
-                    renderAll();
-                    updateSyncStatus('미리보기 모드', false);
-                    return;
-                }
+                const firebaseConfig = typeof __firebase_config !== 'undefined'
+                    ? JSON.parse(__firebase_config)
+                    : DEFAULT_FIREBASE_CONFIG;
 
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
