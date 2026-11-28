@@ -344,7 +344,7 @@
                     <span id="syncLabel">실시간 연결중</span>
                 </div>
 
-                <!-- 권한 모드 전환 버튼 (관리자 / 보기 전용) -->
+                <!-- 권한 모드 전환 버튼 (관리자 전용: 클릭 시 보기전용 링크 복사 및 모드 전환 / 보기 전용: 클릭 불가 안내 배지) -->
                 <button type="button" id="roleToggleBtn" onclick="toggleAccessMode()"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold shadow-sm">
                     <span id="roleModeLabel">관리자</span>
@@ -834,14 +834,16 @@
             if (addTentativeBtn) addTentativeBtn.classList.toggle('hidden', !admin);
             if (roleLabel) roleLabel.textContent = admin ? '관리자용' : '보기 전용';
             if (roleBtn) {
+                roleBtn.disabled = !admin;
                 roleBtn.className = admin
                     ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold shadow-sm'
-                    : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold shadow-sm';
+                    : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-bold cursor-default';
             }
             document.body.style.paddingBottom = admin ? 'calc(88px + env(safe-area-inset-bottom))' : '24px';
         }
 
         window.toggleAccessMode = function() {
+            if (!isAdminMode()) return;
             const urlInput = document.getElementById('viewOnlyShareUrl');
             if (urlInput) {
                 const shareUrl = new URL(window.location.href);
