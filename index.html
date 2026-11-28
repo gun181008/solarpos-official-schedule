@@ -521,11 +521,12 @@
         <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
             <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-800">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">등록된 현장 목록 보기</h2>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">진행 중 현장 현황</h2>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <span id="mainProjectsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700">0개 현장</span>
+                    <span id="activeTotalKwHeaderBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">진행 0kW</span>
+                    <span id="mainProjectsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700">0개</span>
                     <button type="button" id="btnToggleMainProjects" onclick="toggleMainProjectsSection()"
                         class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold">
                         펼치기
@@ -533,7 +534,31 @@
                 </div>
             </div>
 
+            <!-- 접혀 있어도 바로 보이는 진행중 총 kW 요약 배너 -->
+            <div class="px-3.5 py-2.5 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">현재 진행 중인 현장 총 규모</p>
+                    <p id="activeTotalKwSummary" class="text-base font-bold text-emerald-700 dark:text-emerald-400">0 kW <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">(0개 현장)</span></p>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-[10px] font-semibold text-slate-400 dark:text-zinc-500">완료 현장 (제외)</p>
+                    <p id="completedSummaryText" class="text-xs font-bold text-slate-600 dark:text-zinc-300">0개 · 0 kW</p>
+                </div>
+            </div>
+
             <div id="mainProjectsBody" class="hidden p-3 space-y-2.5">
+                <!-- 진행중 / 완료 현장 분리 탭 -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                    <button type="button" id="tabMainProjActive" onclick="setMainProjectStatusTab('ACTIVE')"
+                        class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
+                        진행 중 현장 (0)
+                    </button>
+                    <button type="button" id="tabMainProjCompleted" onclick="setMainProjectStatusTab('COMPLETED')"
+                        class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400">
+                        완료된 현장 (0)
+                    </button>
+                </div>
+
                 <div class="flex items-center gap-1.5">
                     <input type="text" id="mainProjectSearchInput" oninput="renderMainProjectsList()"
                         placeholder="현장명, 협력업체, 현장주소 검색..."
@@ -760,16 +785,33 @@
 
                 <form onsubmit="handleAddProject(event)" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2.5">
                     <p class="text-xs font-bold text-slate-800 dark:text-zinc-200">+ 신규 태양광 현장 등록</p>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
-                        <select id="newProjTeam"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
-                        </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
+                            <select id="newProjTeam"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">진행 상태</label>
+                            <select id="newProjStatus"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
+                                <option value="ACTIVE" selected>진행중</option>
+                                <option value="COMPLETED">완료</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장명 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="newProjName" required placeholder="현장명 입력 (예: 군산 새만금 500kW 태양광)"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장명 <span class="text-rose-500">*</span></label>
+                            <input type="text" id="newProjName" required placeholder="예: 영동고등학교"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장 규모 (kW)</label>
+                            <input type="number" step="any" min="0" id="newProjKw" placeholder="예: 42 또는 120.32"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장주소</label>
@@ -793,16 +835,33 @@
                         <button type="button" onclick="cancelEditProject()" class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">수정 취소</button>
                     </div>
                     <input type="hidden" id="editProjId">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
-                        <select id="editProjTeam"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
-                        </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
+                            <select id="editProjTeam"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">진행 상태</label>
+                            <select id="editProjStatus"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
+                                <option value="ACTIVE">진행중</option>
+                                <option value="COMPLETED">완료</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장명 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="editProjName" required
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장명 <span class="text-rose-500">*</span></label>
+                            <input type="text" id="editProjName" required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장 규모 (kW)</label>
+                            <input type="number" step="any" min="0" id="editProjKw" placeholder="예: 42 또는 120.32"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장주소</label>
@@ -822,7 +881,17 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-700 dark:text-zinc-300">등록된 현장 목록</span>
-                        <span id="projectTotalBadge" class="text-[11px] font-semibold text-slate-500">0개 현장</span>
+                        <span id="projectTotalBadge" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">진행 0kW</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                        <button type="button" id="tabMgrProjActive" onclick="setManagerProjectStatusTab('ACTIVE')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
+                            진행 중 (0)
+                        </button>
+                        <button type="button" id="tabMgrProjCompleted" onclick="setManagerProjectStatusTab('COMPLETED')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400">
+                            완료 (0)
+                        </button>
                     </div>
                     <input type="text" id="managerProjectSearchInput" oninput="renderProjectManagerList()"
                         placeholder="현장명, 협력업체, 현장주소 검색..."
@@ -867,148 +936,153 @@
         let projectsData = [];
         let calendarEventsData = [];
         let isSeeded = false;
+        let mainProjectStatusTab = 'ACTIVE';
+        let managerProjectStatusTab = 'ACTIVE';
 
         // 확정 적용된 다중 선택 필터 상태 (빈 Set = 전체 표시)
         let appliedTeams = new Set();
         let appliedCategories = new Set();
-
-        // 팝오버 편집 중 임시 체크 상태 ('확인' 버튼 누를 때만 확정 반영)
         let draftTeams = new Set();
         let draftCategories = new Set();
         let activePopover = null;
 
-        // 권한 모드: ?mode=view 이면 보기 전용(전환 불가), 그 외 기본값은 'admin'
-        const urlParams = new URLSearchParams(window.location.search);
-        const isLockedViewOnly = urlParams.get('mode') === 'view';
-        let accessMode = isLockedViewOnly ? 'view' : 'admin';
-
-        const now = new Date();
-        let currentYear = now.getFullYear();
-        let currentMonth = now.getMonth();
-        let selectedDateStr = formatDateISO(now);
-        window.selectedDateStr = selectedDateStr;
+        const todayObj = new Date();
+        let currentYear = todayObj.getFullYear();
+        let currentMonth = todayObj.getMonth();
+        let selectedDateStr = formatDateISO(todayObj);
 
         function syncSelectedDateGlobals() {
             window.currentYear = currentYear;
             window.currentMonth = currentMonth;
             window.selectedDateStr = selectedDateStr;
         }
+        syncSelectedDateGlobals();
 
-        function getCategoryDotClass(cat) {
-            const colorCycle = ['bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-purple-500', 'bg-sky-500'];
-            const idx = eventCategoriesList.indexOf(cat);
-            return colorCycle[idx >= 0 ? idx % colorCycle.length : 4];
+        const CATEGORY_PALETTE = [
+            { dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800', chipActive: 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300' },
+            { dot: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800', chipActive: 'border-purple-500 bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300' },
+            { dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800', chipActive: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' },
+            { dot: 'bg-rose-500', pill: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800', chipActive: 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' },
+            { dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800', chipActive: 'border-amber-500 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' }
+        ];
+
+        function getCategoryStyle(categoryName) {
+            const idx = eventCategoriesList.indexOf(categoryName);
+            const paletteIdx = idx >= 0 ? idx % CATEGORY_PALETTE.length : 0;
+            return CATEGORY_PALETTE[paletteIdx];
         }
 
-        function getCategoryPillClass(cat) {
-            const pillCycle = [
-                'bg-blue-50 text-blue-700 border-blue-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800',
-                'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
-                'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800',
-                'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-800',
-                'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800',
-                'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800'
-            ];
-            const idx = eventCategoriesList.indexOf(cat);
-            return pillCycle[idx >= 0 ? idx % pillCycle.length : 4];
+        function getCategoryDotClass(categoryName) {
+            return getCategoryStyle(categoryName).dot;
+        }
+
+        function getCategoryPillClass(categoryName) {
+            return getCategoryStyle(categoryName).pill;
+        }
+
+        function formatCapacityKw(val) {
+            if (val === undefined || val === null || val === '') return '';
+            const num = parseFloat(val);
+            if (isNaN(num) || num <= 0) return '';
+            return `${formatKwValue(num)} kW`;
         }
 
         function renderLegendBar() {
-            const legend = document.getElementById('legendBar');
-            if (!legend) return;
-            legend.innerHTML = eventCategoriesList.map(cat => `
-                <span class="inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2 h-2 rounded-full ${getCategoryDotClass(cat)}"></span>${escapeHtml(cat)}
-                </span>
-            `).join('');
+            const legendBar = document.getElementById('legendBar');
+            if (!legendBar) return;
+            legendBar.innerHTML = eventCategoriesList.map(cat => {
+                const dot = getCategoryDotClass(cat);
+                return `<span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <span class="w-2 h-2 rounded-full ${dot}"></span>${escapeHtml(cat)}
+                </span>`;
+            }).join('');
         }
 
         function renderCategoryChips(selectedCat) {
             const group = document.getElementById('categoryChipGroup');
+            const inputEl = document.getElementById('inputCategory');
             if (!group) return;
-            const current = selectedCat || eventCategoriesList[0] || '미팅';
-            document.getElementById('inputCategory').value = current;
+            const activeCat = selectedCat && eventCategoriesList.includes(selectedCat)
+                ? selectedCat
+                : (eventCategoriesList[0] || '미팅');
+            if (inputEl) inputEl.value = activeCat;
+
             group.innerHTML = eventCategoriesList.map(cat => {
-                const isSelected = cat === current;
-                return `<button type="button" onclick="selectCategoryChip('${escapeAttr(cat)}')" data-cat="${escapeAttr(cat)}"
-                    class="cat-chip px-2.5 py-1.5 rounded-xl border text-xs ${isSelected
-                        ? 'font-bold bg-amber-500 text-white border-amber-500'
-                        : 'font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700'}">${escapeHtml(cat)}</button>`;
+                const style = getCategoryStyle(cat);
+                const isSelected = cat === activeCat;
+                const cls = isSelected
+                    ? `cat-chip px-3 py-1.5 rounded-xl text-xs font-bold border ${style.chipActive}`
+                    : 'cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300';
+                return `<button type="button" data-cat="${escapeAttr(cat)}" onclick="selectCategoryChip('${escapeAttr(cat)}')" class="${cls}">${escapeHtml(cat)}</button>`;
             }).join('');
         }
 
-        function updateSyncStatus(statusText, state = 'connected') {
+        function updateSyncStatus(text, state) {
             const label = document.getElementById('syncLabel');
             const dot = document.getElementById('syncDot');
             const ping = document.getElementById('syncPing');
-            const badge = document.getElementById('syncBadge');
-            if (!label || !dot || !ping || !badge) return;
-
-            label.textContent = statusText;
-            if (state === 'connected') {
-                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold whitespace-nowrap';
-                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
-                ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
-            } else if (state === 'syncing') {
-                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-semibold whitespace-nowrap';
-                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
-                ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
-            } else {
-                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-[10px] font-semibold whitespace-nowrap';
-                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-400';
-                ping.className = 'hidden';
+            if (label) label.textContent = text;
+            if (dot && ping) {
+                if (state === 'connected') {
+                    dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+                    ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+                } else if (state === 'syncing') {
+                    dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
+                    ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+                } else {
+                    dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-400';
+                    ping.className = 'hidden';
+                }
             }
         }
+
+        function getInitialAccessMode() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('mode') === 'view') return 'view';
+                if (params.get('mode') === 'admin') return 'admin';
+                const saved = localStorage.getItem('solarpos_access_mode');
+                if (saved === 'view' || saved === 'admin') return saved;
+            } catch (e) {}
+            return 'admin';
+        }
+
+        let accessMode = getInitialAccessMode();
 
         function applyRoleUI() {
             const isAdmin = accessMode === 'admin';
-            const modeLabel = document.getElementById('roleModeLabel');
-            const toggleBtn = document.getElementById('roleToggleBtn');
+            const roleLabel = document.getElementById('roleModeLabel');
+            const roleBtn = document.getElementById('roleToggleBtn');
             const bottomBar = document.getElementById('adminBottomBar');
-            const btnAddTentative = document.getElementById('btnAddTentative');
-            const teamAdminAddRow = document.getElementById('teamAdminAddRow');
-            const categoryAdminAddRow = document.getElementById('categoryAdminAddRow');
+            const btnTentative = document.getElementById('btnAddTentative');
+            const teamAddRow = document.getElementById('teamAdminAddRow');
+            const catAddRow = document.getElementById('categoryAdminAddRow');
 
-            if (modeLabel) {
-                modeLabel.textContent = isAdmin ? '관리자' : '보기 전용';
-            }
-            if (toggleBtn) {
-                toggleBtn.className = isAdmin
+            if (roleLabel) roleLabel.textContent = isAdmin ? '관리자' : '보기전용';
+            if (roleBtn) {
+                roleBtn.className = isAdmin
                     ? 'inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap'
-                    : 'inline-flex items-center px-2 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold whitespace-nowrap';
+                    : 'inline-flex items-center px-2 py-1 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px] font-bold whitespace-nowrap';
             }
-            if (bottomBar) {
-                bottomBar.classList.toggle('hidden', !isAdmin);
-            }
-            if (btnAddTentative) {
-                btnAddTentative.classList.toggle('hidden', !isAdmin);
-            }
-            if (teamAdminAddRow) {
-                teamAdminAddRow.classList.toggle('hidden', !isAdmin);
-            }
-            if (categoryAdminAddRow) {
-                categoryAdminAddRow.classList.toggle('hidden', !isAdmin);
-            }
-            document.body.style.paddingBottom = isAdmin
-                ? 'calc(92px + env(safe-area-inset-bottom))'
-                : 'calc(28px + env(safe-area-inset-bottom))';
-
+            if (bottomBar) bottomBar.classList.toggle('hidden', !isAdmin);
+            if (btnTentative) btnTentative.classList.toggle('hidden', !isAdmin);
+            if (teamAddRow) teamAddRow.classList.toggle('hidden', !isAdmin);
+            if (catAddRow) catAddRow.classList.toggle('hidden', !isAdmin);
+            document.body.style.paddingBottom = isAdmin ? 'calc(92px + env(safe-area-inset-bottom))' : 'calc(24px + env(safe-area-inset-bottom))';
             renderAllFilterUI();
         }
 
-        function buildViewOnlyShareUrl() {
-            const url = new URL(window.location.href);
-            url.searchParams.set('mode', 'view');
-            return url.toString();
-        }
-
         function toggleAccessMode() {
-            if (isLockedViewOnly) {
-                showToast('보기 전용 링크로 접속되어 관리자 전환이 제한됩니다.');
-                return;
+            const urlInput = document.getElementById('viewOnlyShareUrl');
+            if (urlInput) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('mode', 'view');
+                    urlInput.value = url.toString();
+                } catch (e) {
+                    urlInput.value = window.location.href;
+                }
             }
-            const shareInput = document.getElementById('viewOnlyShareUrl');
-            if (shareInput) shareInput.value = buildViewOnlyShareUrl();
             document.getElementById('roleSwitchModal').classList.remove('hidden');
         }
 
@@ -1016,38 +1090,25 @@
             document.getElementById('roleSwitchModal').classList.add('hidden');
         }
 
-        function applyRoleMode(nextMode) {
-            if (isLockedViewOnly && nextMode === 'admin') {
-                showToast('보기 전용 링크에서는 관리자 모드로 전환할 수 없습니다.');
-                return;
-            }
-            accessMode = nextMode === 'view' ? 'view' : 'admin';
+        function applyRoleMode(mode) {
+            accessMode = mode === 'view' ? 'view' : 'admin';
+            try { localStorage.setItem('solarpos_access_mode', accessMode); } catch (e) {}
             applyRoleUI();
             renderAll();
             closeRoleSwitchModal();
-            showToast(accessMode === 'admin' ? '관리자 모드로 전환되었습니다.' : '보기 전용 모드로 전환되었습니다.');
+            showToast(accessMode === 'admin' ? '관리자용 모드로 전환되었습니다.' : '보기 전용 모드로 전환되었습니다.');
         }
 
         function copyViewOnlyUrl() {
-            const shareUrl = buildViewOnlyShareUrl();
             const input = document.getElementById('viewOnlyShareUrl');
-            if (input) {
-                input.value = shareUrl;
-                input.select();
-                input.setSelectionRange(0, shareUrl.length);
-            }
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
             try {
-                if (document.execCommand('copy')) {
-                    showToast('보기 전용 링크가 복사되었습니다.');
-                    return;
-                }
-            } catch (e) {}
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(shareUrl)
-                    .then(() => showToast('보기 전용 링크가 복사되었습니다.'))
-                    .catch(() => showToast('링크를 길게 눌러 복사해 주세요.'));
-            } else {
-                showToast('링크를 길게 눌러 복사해 주세요.');
+                document.execCommand('copy');
+                showToast('보기 전용 링크가 복사되었습니다.');
+            } catch (e) {
+                showToast('링크 복사에 실패했습니다.');
             }
         }
 
@@ -1059,6 +1120,8 @@
             const teamName = proj?.constructionTeam || '미지정';
             const addressText = proj?.address || '등록된 현장주소 없음';
             const projNotes = proj?.notes || '';
+            const capacityText = formatCapacityKw(proj?.capacityKw);
+            const isCompleted = proj?.status === 'COMPLETED';
 
             const dateText = ev.scheduleType === 'TENTATIVE'
                 ? `${ev.tentativeMonth || currentYear + '-' + String(currentMonth + 1).padStart(2, '0')} (${ev.tentativePeriod || '날짜 미정'})`
@@ -1067,9 +1130,13 @@
             const contentEl = document.getElementById('viewDetailContent');
             contentEl.innerHTML = `
                 <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">${escapeHtml(teamName)}</span>
+                        ${capacityText ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">${escapeHtml(capacityText)}</span>` : ''}
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${isCompleted
+                            ? 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800'}">${isCompleted ? '종료 현장' : '진행중'}</span>
                         ${ev.scheduleType === 'TENTATIVE' ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">예정</span>' : ''}
                     </div>
                     <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName)}</p>
@@ -1322,6 +1389,8 @@
                     id: 'sp_proj_sample_1',
                     constructionTeam: '쏠라포스',
                     name: '대전 유성 300kW 태양광 발전소',
+                    capacityKw: 300,
+                    status: 'ACTIVE',
                     address: '대전광역시 유성구 테크노중앙로 123',
                     notes: '현장 진입로 폭 양호, 담당자 사전 연락 필수',
                     createdAt: Date.now() - 20000
@@ -1330,6 +1399,8 @@
                     id: 'sp_proj_sample_2',
                     constructionTeam: '지투파워',
                     name: '세종 스마트그린 500kW 지붕형',
+                    capacityKw: 500,
+                    status: 'ACTIVE',
                     address: '세종특별자치시 연서면 와촌로 55',
                     notes: '고소작업차 진입 동선 확보',
                     createdAt: Date.now() - 10000
@@ -1758,6 +1829,40 @@
             if (willShow) renderMainProjectsList();
         }
 
+        function getProjectKw(proj) {
+            if (!proj) return 0;
+            if (proj.capacityKw !== undefined && proj.capacityKw !== null && proj.capacityKw !== '') {
+                const parsed = parseFloat(proj.capacityKw);
+                if (!isNaN(parsed) && parsed >= 0) return parsed;
+            }
+            const nameMatch = String(proj.name || '').match(/(\d+(?:\.\d+)?)\s*kw/i);
+            if (nameMatch) {
+                const extracted = parseFloat(nameMatch[1]);
+                if (!isNaN(extracted) && extracted >= 0) return extracted;
+            }
+            return 0;
+        }
+
+        function formatKwValue(val) {
+            const num = Number(val) || 0;
+            const rounded = Math.round(num * 100) / 100;
+            return rounded.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+        }
+
+        function isProjectCompleted(proj) {
+            return proj && proj.status === 'COMPLETED';
+        }
+
+        function setMainProjectStatusTab(status) {
+            mainProjectStatusTab = status === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
+            renderMainProjectsList();
+        }
+
+        function setManagerProjectStatusTab(status) {
+            managerProjectStatusTab = status === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
+            renderProjectManagerList();
+        }
+
         function clearMainProjectSearch() {
             const inputEl = document.getElementById('mainProjectSearchInput');
             if (inputEl) inputEl.value = '';
@@ -1766,39 +1871,86 @@
 
         function renderMainProjectsList() {
             const countBadge = document.getElementById('mainProjectsCountBadge');
+            const kwHeaderBadge = document.getElementById('activeTotalKwHeaderBadge');
+            const kwSummaryEl = document.getElementById('activeTotalKwSummary');
+            const completedSummaryEl = document.getElementById('completedSummaryText');
+            const tabActiveBtn = document.getElementById('tabMainProjActive');
+            const tabCompletedBtn = document.getElementById('tabMainProjCompleted');
             const listEl = document.getElementById('mainProjectsList');
             const searchInput = document.getElementById('mainProjectSearchInput');
             if (!listEl) return;
 
+            const teamFilteredAll = projectsData.filter(p =>
+                appliedTeams.size === 0 || appliedTeams.has(p.constructionTeam || '쏠라포스')
+            );
+
+            const activeProjectsAll = teamFilteredAll.filter(p => !isProjectCompleted(p));
+            const completedProjectsAll = teamFilteredAll.filter(p => isProjectCompleted(p));
+
+            const totalActiveKw = activeProjectsAll.reduce((sum, p) => sum + getProjectKw(p), 0);
+            const totalCompletedKw = completedProjectsAll.reduce((sum, p) => sum + getProjectKw(p), 0);
+
+            if (kwHeaderBadge) {
+                kwHeaderBadge.textContent = `진행 ${formatKwValue(totalActiveKw)} kW`;
+            }
+            if (countBadge) {
+                countBadge.textContent = `${activeProjectsAll.length}개 진행중`;
+            }
+            if (kwSummaryEl) {
+                kwSummaryEl.innerHTML = `${formatKwValue(totalActiveKw)} kW <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">(${activeProjectsAll.length}개 현장)</span>`;
+            }
+            if (completedSummaryEl) {
+                completedSummaryEl.textContent = `${completedProjectsAll.length}개 · ${formatKwValue(totalCompletedKw)} kW`;
+            }
+
+            if (tabActiveBtn && tabCompletedBtn) {
+                const activeCountKw = `${activeProjectsAll.length}개 · ${formatKwValue(totalActiveKw)}kW`;
+                const compCountKw = `${completedProjectsAll.length}개 · ${formatKwValue(totalCompletedKw)}kW`;
+                tabActiveBtn.textContent = `진행 중 (${activeCountKw})`;
+                tabCompletedBtn.textContent = `완료 현장 (${compCountKw})`;
+
+                if (mainProjectStatusTab === 'ACTIVE') {
+                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
+                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                } else {
+                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm';
+                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                }
+            }
+
             const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
-            const filtered = projectsData.filter(p => {
-                const teamMatch = appliedTeams.size === 0 || appliedTeams.has(p.constructionTeam || '쏠라포스');
-                if (!teamMatch) return false;
+            const targetPool = mainProjectStatusTab === 'COMPLETED' ? completedProjectsAll : activeProjectsAll;
+            const filtered = targetPool.filter(p => {
                 if (!keyword) return true;
                 return (
                     (p.name || '').toLowerCase().includes(keyword) ||
                     (p.constructionTeam || '').toLowerCase().includes(keyword) ||
                     (p.address || '').toLowerCase().includes(keyword) ||
-                    (p.notes || '').toLowerCase().includes(keyword)
+                    (p.notes || '').toLowerCase().includes(keyword) ||
+                    String(getProjectKw(p)).includes(keyword)
                 );
             });
 
-            if (countBadge) {
-                countBadge.textContent = keyword ? `${filtered.length} / ${projectsData.length}개 현장` : `${filtered.length}개 현장`;
-            }
-
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">표시할 등록 현장이 없습니다.</div>`;
+                const emptyText = mainProjectStatusTab === 'COMPLETED'
+                    ? '완료된 현장이 없습니다.'
+                    : '진행 중인 현장이 없습니다.';
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">${emptyText}</div>`;
                 return;
             }
 
             const isAdmin = accessMode === 'admin';
-            listEl.innerHTML = filtered.map(p => `<div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 flex items-start justify-between gap-2">
+            listEl.innerHTML = filtered.map(p => {
+                const kwVal = getProjectKw(p);
+                const completed = isProjectCompleted(p);
+                return `<div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 ${completed ? 'bg-slate-100/70 dark:bg-zinc-800/30 opacity-75' : 'bg-slate-50/70 dark:bg-zinc-800/60'} flex items-start justify-between gap-2">
                 <div class="min-w-0 space-y-1">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
-                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</span>
+                        ${kwVal > 0 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0">${formatKwValue(kwVal)} kW</span>` : ''}
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'}">${completed ? '완료' : '진행중'}</span>
                     </div>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
                     ${p.address ? `<p class="text-[11px] text-slate-600 dark:text-zinc-300 truncate">${escapeHtml(p.address)}</p>` : ''}
                     ${p.notes ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 whitespace-pre-wrap">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
@@ -1806,7 +1958,8 @@
                     class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shrink-0">
                     수정
                 </button>` : ''}
-            </div>`).join('');
+            </div>`;
+            }).join('');
         }
 
         function openEditProjectFromMain(projId) {
@@ -2175,10 +2328,14 @@
             let matchedProj = projectsData.find(p => p.id === projectId) || projectsData.find(p => p.name === projectNameInput);
             if (!matchedProj) {
                 const defaultTeam = getAllTeamOptions().includes('쏠라포스') ? '쏠라포스' : (getAllTeamOptions()[0] || '쏠라포스');
+                const parsedKwMatch = projectNameInput.match(/(\d+(?:\.\d+)?)\s*kw/i);
+                const extractedKw = parsedKwMatch ? parseFloat(parsedKwMatch[1]) : 0;
                 matchedProj = {
                     id: 'sp_proj_' + Date.now(),
                     constructionTeam: defaultTeam,
                     name: projectNameInput,
+                    capacityKw: isNaN(extractedKw) ? 0 : extractedKw,
+                    status: 'ACTIVE',
                     address: '',
                     notes: '',
                     createdAt: Date.now()
@@ -2274,8 +2431,11 @@
                 teamSel.value = teams.includes(proj.constructionTeam) ? proj.constructionTeam : (teams[0] || '쏠라포스');
             }
 
+            const existingKw = getProjectKw(proj);
             document.getElementById('editProjId').value = proj.id;
+            document.getElementById('editProjStatus').value = isProjectCompleted(proj) ? 'COMPLETED' : 'ACTIVE';
             document.getElementById('editProjName').value = proj.name || '';
+            document.getElementById('editProjKw').value = existingKw > 0 ? existingKw : '';
             document.getElementById('editProjAddress').value = proj.address || '';
             document.getElementById('editProjNotes').value = proj.notes || '';
             if (editBox) {
@@ -2297,7 +2457,11 @@
 
             const editId = document.getElementById('editProjId').value.trim();
             const team = document.getElementById('editProjTeam').value;
+            const status = document.getElementById('editProjStatus').value === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
             const name = document.getElementById('editProjName').value.trim();
+            const kwRaw = document.getElementById('editProjKw').value.trim();
+            const parsedKw = kwRaw === '' ? 0 : parseFloat(kwRaw);
+            const capacityKw = (!isNaN(parsedKw) && parsedKw >= 0) ? parsedKw : 0;
             const address = document.getElementById('editProjAddress').value.trim();
             const notes = document.getElementById('editProjNotes').value.trim();
             if (!editId || !name) return;
@@ -2308,7 +2472,9 @@
             const updatedProj = {
                 ...projectsData[idx],
                 constructionTeam: team,
+                status,
                 name,
+                capacityKw,
                 address,
                 notes,
                 updatedAt: Date.now()
@@ -2342,7 +2508,15 @@
             if (accessMode !== 'admin') return;
 
             const team = document.getElementById('newProjTeam').value;
+            const status = document.getElementById('newProjStatus').value === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
             const name = document.getElementById('newProjName').value.trim();
+            const kwRaw = document.getElementById('newProjKw').value.trim();
+            let parsedKw = kwRaw === '' ? NaN : parseFloat(kwRaw);
+            if (isNaN(parsedKw)) {
+                const nameMatch = name.match(/(\d+(?:\.\d+)?)\s*kw/i);
+                parsedKw = nameMatch ? parseFloat(nameMatch[1]) : 0;
+            }
+            const capacityKw = (!isNaN(parsedKw) && parsedKw >= 0) ? parsedKw : 0;
             const address = document.getElementById('newProjAddress').value.trim();
             const notes = document.getElementById('newProjNotes').value.trim();
 
@@ -2351,14 +2525,18 @@
             const newProj = {
                 id: 'sp_proj_' + Date.now(),
                 constructionTeam: team,
+                status,
                 name,
+                capacityKw,
                 address,
                 notes,
                 createdAt: Date.now()
             };
 
             projectsData.unshift(newProj);
+            document.getElementById('newProjStatus').value = 'ACTIVE';
             document.getElementById('newProjName').value = '';
+            document.getElementById('newProjKw').value = '';
             document.getElementById('newProjAddress').value = '';
             document.getElementById('newProjNotes').value = '';
 
@@ -2372,41 +2550,82 @@
         function renderProjectManagerList() {
             const listEl = document.getElementById('projectManagerList');
             const badgeEl = document.getElementById('projectTotalBadge');
+            const tabActiveBtn = document.getElementById('tabMgrProjActive');
+            const tabCompletedBtn = document.getElementById('tabMgrProjCompleted');
             const searchInput = document.getElementById('managerProjectSearchInput');
             const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
+            const activeAll = projectsData.filter(p => !isProjectCompleted(p));
+            const completedAll = projectsData.filter(p => isProjectCompleted(p));
+            const totalActiveKw = activeAll.reduce((sum, p) => sum + getProjectKw(p), 0);
+            const totalCompletedKw = completedAll.reduce((sum, p) => sum + getProjectKw(p), 0);
+
+            if (badgeEl) {
+                badgeEl.textContent = `진행 ${activeAll.length}개 (${formatKwValue(totalActiveKw)} kW)`;
+            }
+
+            if (tabActiveBtn && tabCompletedBtn) {
+                tabActiveBtn.textContent = `진행 중 (${activeAll.length}개 · ${formatKwValue(totalActiveKw)}kW)`;
+                tabCompletedBtn.textContent = `완료 (${completedAll.length}개 · ${formatKwValue(totalCompletedKw)}kW)`;
+                if (managerProjectStatusTab === 'ACTIVE') {
+                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
+                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                } else {
+                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm';
+                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                }
+            }
+
+            const pool = managerProjectStatusTab === 'COMPLETED' ? completedAll : activeAll;
             const filteredProjects = keyword
-                ? projectsData.filter(p =>
+                ? pool.filter(p =>
                     (p.name || '').toLowerCase().includes(keyword) ||
                     (p.constructionTeam || '').toLowerCase().includes(keyword) ||
                     (p.address || '').toLowerCase().includes(keyword) ||
-                    (p.notes || '').toLowerCase().includes(keyword)
+                    (p.notes || '').toLowerCase().includes(keyword) ||
+                    String(getProjectKw(p)).includes(keyword)
                 )
-                : projectsData;
-
-            if (badgeEl) {
-                badgeEl.textContent = keyword ? `${filteredProjects.length} / ${projectsData.length}개 현장` : `${projectsData.length}개 현장`;
-            }
+                : pool;
 
             if (filteredProjects.length === 0) {
-                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">등록된 현장이 없습니다.</div>`;
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">${managerProjectStatusTab === 'COMPLETED' ? '완료된 현장이 없습니다.' : '진행 중인 현장이 없습니다.'}</div>`;
                 return;
             }
 
-            listEl.innerHTML = filteredProjects.map(p => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-start justify-between gap-2">
+            listEl.innerHTML = filteredProjects.map(p => {
+                const kwVal = getProjectKw(p);
+                const completed = isProjectCompleted(p);
+                return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 ${completed ? 'bg-slate-50 dark:bg-zinc-800/40 opacity-75' : 'bg-white dark:bg-zinc-900'} flex items-start justify-between gap-2">
                 <div class="min-w-0 space-y-0.5">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
-                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</span>
+                        ${kwVal > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">${formatKwValue(kwVal)} kW</span>` : ''}
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'}">${completed ? '완료' : '진행중'}</span>
                     </div>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
                     ${p.address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.address)}</p>` : ''}
                     ${p.notes ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="toggleProjectStatusQuick('${p.id}')" class="px-2 py-1 rounded-lg ${completed ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'} text-[11px] font-bold">${completed ? '진행전환' : '완료처리'}</button>
                     <button type="button" onclick="startEditProject('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[11px] font-bold">수정</button>
                     <button type="button" onclick="removeProject('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold">삭제</button>
                 </div>
-            </div>`).join('');
+            </div>`;
+            }).join('');
+        }
+
+        async function toggleProjectStatusQuick(projId) {
+            if (accessMode !== 'admin') return;
+            const idx = projectsData.findIndex(p => p.id === projId);
+            if (idx < 0) return;
+            const nextStatus = isProjectCompleted(projectsData[idx]) ? 'ACTIVE' : 'COMPLETED';
+            const updatedProj = { ...projectsData[idx], status: nextStatus, updatedAt: Date.now() };
+            projectsData[idx] = updatedProj;
+            renderProjectManagerList();
+            renderAll();
+            await saveProjectToCloud(updatedProj);
+            showToast(nextStatus === 'COMPLETED' ? '완료된 현장으로 이동되었습니다.' : '진행 중 현장으로 복원되었습니다.');
         }
 
         async function removeProject(projId) {
@@ -2529,7 +2748,10 @@
         window.startEditProject = startEditProject;
         window.cancelEditProject = cancelEditProject;
         window.handleUpdateProject = handleUpdateProject;
+        window.toggleProjectStatusQuick = toggleProjectStatusQuick;
         window.removeProject = removeProject;
+        window.setMainProjectStatusTab = setMainProjectStatusTab;
+        window.setManagerProjectStatusTab = setManagerProjectStatusTab;
         window.toggleMainProjectsSection = toggleMainProjectsSection;
         window.clearMainProjectSearch = clearMainProjectSearch;
         window.renderMainProjectsList = renderMainProjectsList;
