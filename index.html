@@ -381,6 +381,15 @@
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">협력업체 중복 선택</span>
                             <button type="button" onclick="resetDraftFilter('team')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
                         </div>
+                        <div id="teamAdminAddRow" class="hidden flex items-center gap-1.5" onclick="event.stopPropagation()">
+                            <input type="text" id="newTeamInput" placeholder="새 협력업체명 입력"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomFilterItem('team');}"
+                                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
+                            <button type="button" onclick="addCustomFilterItem('team')"
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 text-white text-xs font-bold shrink-0">
+                                추가
+                            </button>
+                        </div>
                         <div id="teamFilterOptions" class="max-h-44 overflow-y-auto space-y-1"></div>
                         <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-1.5">
                             <button type="button" onclick="cancelFilterPopover('team')"
@@ -411,7 +420,16 @@
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">일정 구분 중복 선택</span>
                             <button type="button" onclick="resetDraftFilter('category')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
                         </div>
-                        <div id="categoryFilterOptions" class="space-y-1"></div>
+                        <div id="categoryAdminAddRow" class="hidden flex items-center gap-1.5" onclick="event.stopPropagation()">
+                            <input type="text" id="newCategoryInput" placeholder="새 일정 구분 입력"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomFilterItem('category');}"
+                                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
+                            <button type="button" onclick="addCustomFilterItem('category')"
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 text-white text-xs font-bold shrink-0">
+                                추가
+                            </button>
+                        </div>
+                        <div id="categoryFilterOptions" class="max-h-44 overflow-y-auto space-y-1"></div>
                         <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-1.5">
                             <button type="button" onclick="cancelFilterPopover('category')"
                                 class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold">
@@ -743,13 +761,6 @@
                         <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
                         <select id="newProjTeam"
                             class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
-                            <option value="지투파워">지투파워</option>
-                            <option value="에너솔라">에너솔라</option>
-                            <option value="웹센">웹센</option>
-                            <option value="쏠라포스" selected>쏠라포스</option>
-                            <option value="지엔피">지엔피</option>
-                            <option value="케이디파워">케이디파워</option>
-                            <option value="기타">기타</option>
                         </select>
                     </div>
                     <div>
@@ -789,12 +800,16 @@
 
     <!-- 쏠라포스 현장 일정 관리 및 실시간 클라우드 동기화 로직 -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-        const PARTNER_COMPANIES = ['지투파워', '에너솔라', '웹센', '쏠라포스', '지엔피', '케이디파워', '기타'];
-        const EVENT_CATEGORIES = ['미팅', '실측', '시공', 'AS', '기타'];
+        const DEFAULT_PARTNER_COMPANIES = ['지투파워', '에너솔라', '웹센', '쏠라포스', '지엔피', '케이디파워', '기타'];
+        const DEFAULT_EVENT_CATEGORIES = ['미팅', '실측', '시공', 'AS', '기타'];
+
+        let partnerCompaniesList = [...DEFAULT_PARTNER_COMPANIES];
+        let eventCategoriesList = [...DEFAULT_EVENT_CATEGORIES];
+        let metaDocReady = false;
 
         let db = null;
         let auth = null;
@@ -871,9 +886,13 @@
             const addTentativeBtn = document.getElementById('btnAddTentative');
             const roleLabel = document.getElementById('roleModeLabel');
             const roleBtn = document.getElementById('roleToggleBtn');
+            const teamAddRow = document.getElementById('teamAdminAddRow');
+            const catAddRow = document.getElementById('categoryAdminAddRow');
 
             if (bottomBar) bottomBar.classList.toggle('hidden', !admin);
             if (addTentativeBtn) addTentativeBtn.classList.toggle('hidden', !admin);
+            if (teamAddRow) teamAddRow.classList.toggle('hidden', !admin);
+            if (catAddRow) catAddRow.classList.toggle('hidden', !admin);
             if (roleLabel) roleLabel.textContent = admin ? '관리자' : '보기전용';
             if (roleBtn) {
                 roleBtn.disabled = !admin;
@@ -882,141 +901,8 @@
                     : 'inline-flex items-center px-2 py-1 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-bold cursor-default whitespace-nowrap';
             }
             document.body.style.paddingBottom = admin ? 'calc(88px + env(safe-area-inset-bottom))' : '24px';
-        }
-
-        window.toggleAccessMode = function() {
-            if (!isAdminMode()) return;
-            const urlInput = document.getElementById('viewOnlyShareUrl');
-            if (urlInput) {
-                const shareUrl = new URL(window.location.href);
-                shareUrl.searchParams.set('mode', 'view');
-                urlInput.value = shareUrl.toString();
-            }
-            document.getElementById('roleSwitchModal').classList.remove('hidden');
-        };
-
-        window.closeRoleSwitchModal = function() {
-            document.getElementById('roleSwitchModal').classList.add('hidden');
-        };
-
-        window.applyRoleMode = function(mode) {
-            currentRoleMode = mode === 'view' ? 'view' : 'admin';
-            try {
-                const nextUrl = new URL(window.location.href);
-                if (currentRoleMode === 'view') {
-                    nextUrl.searchParams.set('mode', 'view');
-                } else {
-                    nextUrl.searchParams.delete('mode');
-                }
-                window.history.replaceState({}, '', nextUrl.toString());
-            } catch (e) {}
-            applyRoleUI();
-            renderAll();
-            closeRoleSwitchModal();
-            showToast(currentRoleMode === 'admin' ? '관리자용 모드로 전환되었습니다.' : '보기 전용 모드로 전환되었습니다.');
-        };
-
-        window.copyViewOnlyUrl = function() {
-            const input = document.getElementById('viewOnlyShareUrl');
-            if (!input) return;
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('보기 전용 링크가 복사되었습니다.');
-            } catch (e) {
-                showToast('링크 복사에 실패했습니다.', true);
-            }
-        };
-
-        // 초기 샘플 데이터
-        function getDefaultSolarposData() {
-            const y = todayObj.getFullYear();
-            const m = String(todayObj.getMonth() + 1).padStart(2, '0');
-            const dStr = formatDateISO(todayObj);
-
-            const sampleProjects = [
-                {
-                    id: 'sp_proj_1',
-                    name: '군산 오식도동 공장지붕 500kW 태양광',
-                    client: '(주)서해정밀',
-                    constructionTeam: '쏠라포스',
-                    address: '전북 군산시 오식도동 815-2',
-                    notes: '공장 가동시간 중 크레인 진입 사전 협의 필요'
-                },
-                {
-                    id: 'sp_proj_2',
-                    name: '익산 왕궁면 300kW 발전소',
-                    client: '왕궁그린에너지',
-                    constructionTeam: '지투파워',
-                    address: '전북 익산시 왕궁면 온수리 412',
-                    notes: '대형 화물차 진입 가능, 정문 경비실 출입증 발급'
-                },
-                {
-                    id: 'sp_proj_3',
-                    name: '김제 백산면 영농형 100kW 태양광',
-                    client: '김제에코팜',
-                    constructionTeam: '에너솔라',
-                    address: '전북 김제시 백산면 하정리 290',
-                    notes: '농수로 인접 구간 우천 시 지반 약화 주의'
-                }
-            ];
-
-            const sampleEvents = [
-                {
-                    id: 'sp_evt_1',
-                    projectId: 'sp_proj_1',
-                    projectName: '군산 오식도동 공장지붕 500kW 태양광',
-                    category: '시공',
-                    title: '알루미늄 구조물 및 양면모듈 1차 양중',
-                    scheduleType: 'CONFIRMED',
-                    startDate: dStr,
-                    endDate: dStr,
-                    observer: '김태양 현장소장',
-                    memo: '크레인 08:30 현장 도착 예정, 안전모 및 생명줄 착용 필수'
-                },
-                {
-                    id: 'sp_evt_2',
-                    projectId: 'sp_proj_2',
-                    projectName: '익산 왕궁면 300kW 발전소',
-                    category: '실측',
-                    title: '지붕 구조물 및 인버터 설치 위치 현장 실측',
-                    scheduleType: 'CONFIRMED',
-                    startDate: `${y}-${m}-25`,
-                    endDate: `${y}-${m}-25`,
-                    observer: '박전력 부장',
-                    memo: '레이저 거리측정기 및 드론 항공 촬영 지참'
-                },
-                {
-                    id: 'sp_evt_3',
-                    projectId: 'sp_proj_3',
-                    projectName: '김제 백산면 영농형 100kW 태양광',
-                    category: 'AS',
-                    title: '인버터 통신 오류 점검 및 스트링 전압 확인',
-                    scheduleType: 'TENTATIVE',
-                    tentativeMonth: `${y}-${m}`,
-                    tentativePeriod: '하순 예정',
-                    observer: '이설계 차장',
-                    memo: 'RTU 모뎀 재부팅 및 접속반 퓨즈 점검'
-                }
-            ];
-
-            return { sampleProjects, sampleEvents };
-        }
-
-        async function seedDefaultDataToCloud() {
-            if (!db || !currentUser || isSeeded) return;
-            isSeeded = true;
-            const { sampleProjects, sampleEvents } = getDefaultSolarposData();
-            try {
-                for (const p of sampleProjects) {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', p.id), p);
-                }
-                for (const ev of sampleEvents) {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', ev.id), ev);
-                }
-            } catch (err) {
-                console.error('초기 샘플 동기화 오류:', err);
+            if (!admin && activeFilterPopover) {
+                renderDraftOptions(activeFilterPopover);
             }
         }
 
@@ -1046,13 +932,34 @@
 
                 const projectsCol = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects');
                 const eventsCol = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_events');
+                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_meta', 'filter_lists');
+
+                onSnapshot(metaDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data() || {};
+                        if (Array.isArray(data.teams) && data.teams.length > 0) {
+                            partnerCompaniesList = data.teams.map(t => String(t).trim()).filter(Boolean);
+                        }
+                        if (Array.isArray(data.categories) && data.categories.length > 0) {
+                            eventCategoriesList = data.categories.map(c => String(c).trim()).filter(Boolean);
+                        }
+                    }
+                    metaDocReady = true;
+                    syncFilterListsAndLabels();
+                    if (activeFilterPopover) {
+                        renderDraftOptions(activeFilterPopover);
+                    }
+                    renderAll();
+                }, (error) => {
+                    console.error('필터 목록 구독 오류:', error);
+                });
 
                 onSnapshot(projectsCol, (snapshot) => {
                     const list = [];
                     snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
                     projectsData = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     projectsLoaded = true;
-                    syncTeamOptionsAndLabels();
+                    syncFilterListsAndLabels();
                     if (!document.getElementById('projectManagerModal').classList.contains('hidden')) {
                         renderProjectManagerList();
                     }
@@ -1087,7 +994,7 @@
                 const { sampleProjects, sampleEvents } = getDefaultSolarposData();
                 projectsData = sampleProjects;
                 calendarEventsData = sampleEvents;
-                syncTeamOptionsAndLabels();
+                syncFilterListsAndLabels();
                 renderAll();
                 updateSyncStatus('오프라인 보기', false);
             }
@@ -1105,14 +1012,107 @@
         };
 
         // ==========================================================
-        // 다중 선택 필터(협력업체 / 일정 구분) - 체크 시 닫힘 방지 및 '확인' 적용
+        // 다중 선택 필터(협력업체 / 일정 구분) - 관리자 추가·삭제 지원
         // ==========================================================
+        async function persistFilterListsToCloud() {
+            if (!db || !currentUser || !metaDocReady) return;
+            try {
+                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_meta', 'filter_lists');
+                await setDoc(metaDocRef, {
+                    teams: partnerCompaniesList,
+                    categories: eventCategoriesList,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.error('필터 목록 저장 오류:', err);
+                showToast('목록 저장 중 오류가 발생했습니다.', true);
+            }
+        }
+
         function getAllTeams() {
             const extraTeams = projectsData
                 .map(p => (p.constructionTeam || '').trim())
-                .filter(t => t && !PARTNER_COMPANIES.includes(t));
-            return [...PARTNER_COMPANIES, ...new Set(extraTeams)];
+                .filter(t => t && !partnerCompaniesList.includes(t));
+            return [...partnerCompaniesList, ...new Set(extraTeams)];
         }
+
+        function getAllCategories() {
+            const extraCats = calendarEventsData
+                .map(ev => (ev.category || '').trim())
+                .filter(c => c && !eventCategoriesList.includes(c));
+            return [...eventCategoriesList, ...new Set(extraCats)];
+        }
+
+        function populateProjectTeamSelect() {
+            const selectEl = document.getElementById('newProjTeam');
+            if (!selectEl) return;
+            const prevVal = selectEl.value;
+            const teams = getAllTeams();
+            selectEl.innerHTML = teams.map(t => {
+                const selected = prevVal ? (t === prevVal) : (t === '쏠라포스');
+                return `<option value="${escapeHtml(t)}" ${selected ? 'selected' : ''}>${escapeHtml(t)}</option>`;
+            }).join('');
+        }
+
+        window.addCustomFilterItem = async function(type) {
+            if (!isAdminMode()) return;
+            const isTeam = type === 'team';
+            const inputEl = document.getElementById(isTeam ? 'newTeamInput' : 'newCategoryInput');
+            if (!inputEl) return;
+
+            const value = inputEl.value.trim();
+            if (!value) {
+                showToast(isTeam ? '추가할 협력업체명을 입력해 주세요.' : '추가할 일정 구분을 입력해 주세요.', true);
+                return;
+            }
+
+            const targetList = isTeam ? partnerCompaniesList : eventCategoriesList;
+            if (targetList.includes(value)) {
+                showToast('이미 목록에 존재하는 항목입니다.', true);
+                return;
+            }
+
+            targetList.push(value);
+            if (isTeam) {
+                draftTeams.add(value);
+            } else {
+                draftCategories.add(value);
+            }
+
+            inputEl.value = '';
+            populateProjectTeamSelect();
+            renderDraftOptions(type);
+            await persistFilterListsToCloud();
+            showToast(`'${value}' 항목이 추가되었습니다.`);
+        };
+
+        window.removeFilterItem = async function(type, value) {
+            if (!isAdminMode()) return;
+            const isTeam = type === 'team';
+            const targetList = isTeam ? partnerCompaniesList : eventCategoriesList;
+
+            if (targetList.length <= 1) {
+                showToast('최소 1개 이상의 항목은 남겨두어야 합니다.', true);
+                return;
+            }
+
+            if (isTeam) {
+                partnerCompaniesList = partnerCompaniesList.filter(item => item !== value);
+                draftTeams.delete(value);
+                appliedTeams.delete(value);
+            } else {
+                eventCategoriesList = eventCategoriesList.filter(item => item !== value);
+                draftCategories.delete(value);
+                appliedCategories.delete(value);
+            }
+
+            populateProjectTeamSelect();
+            updateFilterButtonLabels();
+            renderDraftOptions(type);
+            renderAll();
+            await persistFilterListsToCloud();
+            showToast(`'${value}' 항목이 삭제되었습니다.`);
+        };
 
         function updateFilterButtonLabels() {
             const teamLabel = document.getElementById('teamFilterLabel');
@@ -1138,20 +1138,29 @@
         }
 
         function renderDraftOptions(type) {
+            const admin = isAdminMode();
             if (type === 'team') {
                 const container = document.getElementById('teamFilterOptions');
                 if (!container) return;
                 const teams = getAllTeams();
                 container.innerHTML = teams.map(team => {
                     const checked = draftTeams.has(team);
+                    const escapedVal = escapeHtml(team);
+                    const canDelete = admin && partnerCompaniesList.includes(team);
                     return `
-                        <label onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer text-xs">
-                            <span class="flex items-center gap-2 min-w-0">
-                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapeHtml(team)}', this.checked)"
-                                    class="w-4 h-4 rounded border-slate-300 text-amber-500">
-                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapeHtml(team)}</span>
-                            </span>
-                        </label>
+                        <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs">
+                            <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapedVal}', this.checked)"
+                                    class="w-4 h-4 rounded border-slate-300 text-amber-500 shrink-0">
+                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapedVal}</span>
+                            </label>
+                            ${canDelete ? `
+                                <button type="button" onclick="removeFilterItem('team', '${escapedVal}')" title="삭제"
+                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 shrink-0">
+                                    삭제
+                                </button>
+                            ` : ''}
+                        </div>
                     `;
                 }).join('');
             } else if (type === 'category') {
@@ -1164,17 +1173,26 @@
                     'AS': 'bg-rose-500',
                     '기타': 'bg-purple-500'
                 };
-                container.innerHTML = EVENT_CATEGORIES.map(cat => {
+                const categories = getAllCategories();
+                container.innerHTML = categories.map(cat => {
                     const checked = draftCategories.has(cat);
+                    const escapedVal = escapeHtml(cat);
+                    const canDelete = admin && eventCategoriesList.includes(cat);
                     return `
-                        <label onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer text-xs">
-                            <span class="flex items-center gap-2 min-w-0">
-                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapeHtml(cat)}', this.checked)"
-                                    class="w-4 h-4 rounded border-slate-300 text-amber-500">
+                        <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs">
+                            <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapedVal}', this.checked)"
+                                    class="w-4 h-4 rounded border-slate-300 text-amber-500 shrink-0">
                                 <span class="w-2 h-2 rounded-full ${dotColorMap[cat] || 'bg-purple-500'} shrink-0"></span>
-                                <span class="font-medium text-slate-800 dark:text-zinc-100">${escapeHtml(cat)}</span>
-                            </span>
-                        </label>
+                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapedVal}</span>
+                            </label>
+                            ${canDelete ? `
+                                <button type="button" onclick="removeFilterItem('category', '${escapedVal}')" title="삭제"
+                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 shrink-0">
+                                    삭제
+                                </button>
+                            ` : ''}
+                        </div>
                     `;
                 }).join('');
             }
@@ -1253,11 +1271,16 @@
             renderAll();
         };
 
-        function syncTeamOptionsAndLabels() {
+        function syncFilterListsAndLabels() {
             const validTeams = new Set(getAllTeams());
             Array.from(appliedTeams).forEach(t => {
                 if (!validTeams.has(t)) appliedTeams.delete(t);
             });
+            const validCats = new Set(getAllCategories());
+            Array.from(appliedCategories).forEach(c => {
+                if (!validCats.has(c)) appliedCategories.delete(c);
+            });
+            populateProjectTeamSelect();
             updateFilterButtonLabels();
         }
 
@@ -1928,7 +1951,7 @@
             applyTheme(false);
             applyRoleUI();
             initCalendarSwipe();
-            syncTeamOptionsAndLabels();
+            syncFilterListsAndLabels();
             renderAll();
             initRealtimeCloud();
         }
