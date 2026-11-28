@@ -217,6 +217,8 @@
         .bg-blue-500 { background-color: #3b82f6; }
         .bg-purple-50 { background-color: #faf5ff; }
         .bg-purple-500 { background-color: #a855f7; }
+        .bg-yellow-50 { background-color: #fefce8; }
+        .bg-yellow-400 { background-color: #facc15; }
         .bg-rose-50 { background-color: #fff1f2; }
         .bg-rose-500 { background-color: #f43f5e; }
         .opacity-60 { opacity: 0.6; }
@@ -232,10 +234,12 @@
         .text-amber-400 { color: #fbbf24; }
         .text-amber-600 { color: #d97706; }
         .text-amber-700 { color: #b45309; }
+        .text-yellow-700 { color: #a16207; }
         .text-emerald-600 { color: #059669; }
         .text-emerald-700 { color: #047857; }
         .text-sky-700 { color: #0369a1; }
         .text-purple-700 { color: #7e22ce; }
+        .text-yellow-700 { color: #a16207; }
         .text-rose-500 { color: #f43f5e; }
         .text-rose-600 { color: #e11d48; }
         .text-blue-500 { color: #3b82f6; }
@@ -248,9 +252,13 @@
         .border-slate-700 { border-color: #334155; }
         .border-amber-200 { border-color: #fde68a; }
         .border-amber-500 { border-color: #f59e0b; }
+        .border-yellow-300 { border-color: #fde047; }
+        .border-yellow-400 { border-color: #facc15; }
         .border-blue-200 { border-color: #bfdbfe; }
         .border-emerald-200 { border-color: #a7f3d0; }
         .border-purple-200 { border-color: #e9d5ff; }
+        .border-yellow-300 { border-color: #fde047; }
+        .border-yellow-400 { border-color: #facc15; }
         .border-rose-200 { border-color: #fecdd3; }
 
         html.dark .dark\:bg-zinc-900 { background-color: #18181b; }
@@ -260,9 +268,11 @@
         html.dark .dark\:bg-zinc-100 { background-color: #f4f4f5; }
         html.dark .dark\:bg-amber-950\/30 { background-color: rgba(69, 26, 3, 0.3); }
         html.dark .dark\:bg-amber-950\/50 { background-color: rgba(69, 26, 3, 0.5); }
+        html.dark .dark\:bg-yellow-950\/50 { background-color: rgba(66, 32, 6, 0.5); }
         html.dark .dark\:bg-emerald-950\/50 { background-color: rgba(2, 44, 34, 0.5); }
         html.dark .dark\:bg-sky-950\/50 { background-color: rgba(8, 47, 73, 0.5); }
         html.dark .dark\:bg-purple-950\/50 { background-color: rgba(59, 7, 100, 0.5); }
+        html.dark .dark\:bg-yellow-950\/50 { background-color: rgba(66, 32, 6, 0.5); }
         html.dark .dark\:bg-rose-950\/50 { background-color: rgba(76, 5, 25, 0.5); }
         html.dark .dark\:text-white { color: #ffffff; }
         html.dark .dark\:text-zinc-900 { color: #18181b; }
@@ -273,17 +283,21 @@
         html.dark .dark\:text-zinc-500 { color: #71717a; }
         html.dark .dark\:text-amber-300 { color: #fcd34d; }
         html.dark .dark\:text-amber-400 { color: #fbbf24; }
+        html.dark .dark\:text-yellow-300 { color: #fde047; }
         html.dark .dark\:text-emerald-400 { color: #34d399; }
         html.dark .dark\:text-sky-300 { color: #7dd3fc; }
         html.dark .dark\:text-sky-400 { color: #38bdf8; }
         html.dark .dark\:text-purple-300 { color: #d8b4fe; }
+        html.dark .dark\:text-yellow-300 { color: #fde047; }
         html.dark .dark\:text-rose-400 { color: #fb7185; }
         html.dark .dark\:border-zinc-800 { border-color: #27272a; }
         html.dark .dark\:border-zinc-700 { border-color: #3f3f46; }
         html.dark .dark\:border-amber-800 { border-color: #92400e; }
+        html.dark .dark\:border-yellow-700 { border-color: #a16207; }
         html.dark .dark\:border-emerald-800 { border-color: #065f46; }
         html.dark .dark\:border-sky-800 { border-color: #075985; }
         html.dark .dark\:border-purple-800 { border-color: #6b21a8; }
+        html.dark .dark\:border-yellow-700 { border-color: #a16207; }
         html.dark .dark\:border-rose-800 { border-color: #9f1239; }
         html.dark .dark\:fill-white { fill: #ffffff; }
 
@@ -519,22 +533,28 @@
 
         <!-- 등록된 현장 목록 보기 카드 -->
         <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-800">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">진행 중 현장 현황</h2>
+            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 space-y-2">
+                <!-- 첫째 줄: 제목 + CSV 저장 / 펼치기 버튼 -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">진행 중 현장 현황</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="exportProjectsCSV()"
+                            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 text-[11px] font-semibold whitespace-nowrap">
+                            CSV 저장
+                        </button>
+                        <button type="button" id="btnToggleMainProjects" onclick="toggleMainProjectsSection()"
+                            class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold whitespace-nowrap">
+                            펼치기
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                    <span id="activeTotalKwHeaderBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">진행 0kW</span>
-                    <span id="mainProjectsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700">0개</span>
-                    <button type="button" onclick="exportProjectsCSV()"
-                        class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 text-[11px] font-semibold">
-                        CSV 저장
-                    </button>
-                    <button type="button" id="btnToggleMainProjects" onclick="toggleMainProjectsSection()"
-                        class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold">
-                        펼치기
-                    </button>
+                <!-- 둘째 줄: 진행 총 kW 배지 + 진행중 현장 개수 배지 -->
+                <div class="flex items-center gap-1.5">
+                    <span id="activeTotalKwHeaderBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">진행 0kW</span>
+                    <span id="mainProjectsCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700 whitespace-nowrap">0개 진행중</span>
                 </div>
             </div>
 
@@ -986,13 +1006,20 @@
 
         const CATEGORY_PALETTE = [
             { dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800', chipActive: 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300' },
-            { dot: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800', chipActive: 'border-purple-500 bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300' },
+            { dot: 'bg-yellow-400', pill: 'bg-yellow-50 text-yellow-700 border-yellow-300 dark:bg-yellow-950/50 dark:text-yellow-300 dark:border-yellow-700', chipActive: 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-300' },
             { dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800', chipActive: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' },
             { dot: 'bg-rose-500', pill: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800', chipActive: 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' },
-            { dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800', chipActive: 'border-amber-500 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' }
+            { dot: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800', chipActive: 'border-purple-500 bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300' }
         ];
 
+        const YELLOW_SURVEY_STYLE = {
+            dot: 'bg-yellow-400',
+            pill: 'bg-yellow-50 text-yellow-700 border-yellow-300 dark:bg-yellow-950/50 dark:text-yellow-300 dark:border-yellow-700',
+            chipActive: 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-300'
+        };
+
         function getCategoryStyle(categoryName) {
+            if (categoryName === '실측') return YELLOW_SURVEY_STYLE;
             const idx = eventCategoriesList.indexOf(categoryName);
             const paletteIdx = idx >= 0 ? idx % CATEGORY_PALETTE.length : 0;
             return CATEGORY_PALETTE[paletteIdx];
@@ -1176,7 +1203,10 @@
                     </div>
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-slate-400 font-semibold shrink-0">현장 주소</span>
-                        <span class="font-medium text-slate-700 dark:text-zinc-300 text-right">${escapeHtml(addressText)}</span>
+                        <div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">
+                            <span class="font-medium text-slate-700 dark:text-zinc-300 text-right break-words">${escapeHtml(addressText)}</span>
+                            ${proj?.address ? `<button type="button" onclick="copyTextWithToast('${escapeAttr(proj.address)}', '현장 주소가 복사되었습니다.')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-bold shrink-0">주소 복사</button>` : ''}
+                        </div>
                     </div>
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-slate-400 font-semibold shrink-0">입회자/담당</span>
@@ -2013,22 +2043,22 @@
                     <h4 class="text-base font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(proj.name)}</h4>
                 </div>
 
-                <div class="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-3 text-xs">
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-400 dark:text-zinc-500">현장 주소</span>
-                            ${proj.address ? `<button type="button" onclick="copyTextWithToast('${escapeAttr(proj.address)}', '현장 주소가 복사되었습니다.')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-bold">주소 복사</button>` : ''}
+                <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/60 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">현장 주소</span>
+                            ${proj.address ? `<button type="button" onclick="copyTextWithToast('${escapeAttr(proj.address)}', '현장 주소가 복사되었습니다.')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shadow-sm">주소 복사</button>` : ''}
                         </div>
-                        <p class="text-sm font-semibold text-slate-800 dark:text-zinc-200">${escapeHtml(proj.address || '등록된 현장 주소가 없습니다.')}</p>
+                        <p class="text-sm font-semibold text-slate-900 dark:text-zinc-100 leading-relaxed break-keep">${escapeHtml(proj.address || '등록된 현장 주소가 없습니다.')}</p>
                     </div>
 
-                    <div class="pt-2.5 border-t border-slate-100 dark:border-zinc-800 space-y-1">
-                        <span class="block text-[11px] font-bold text-slate-400 dark:text-zinc-500">현장 특이사항</span>
-                        <p class="text-sm text-slate-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(proj.notes || '등록된 특이사항이 없습니다.')}</p>
+                    <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/60 space-y-1.5">
+                        <span class="block text-[11px] font-bold text-slate-500 dark:text-zinc-400">현장 특이사항</span>
+                        <p class="text-sm ${proj.notes ? 'text-slate-800 dark:text-zinc-200' : 'text-slate-400 dark:text-zinc-500'} whitespace-pre-wrap leading-relaxed break-keep">${escapeHtml(proj.notes || '등록된 특이사항이 없습니다.')}</p>
                     </div>
                 </div>
 
-                <div class="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
+                <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 dark:text-zinc-200">연결된 현장 일정</span>
                         <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">${relatedEvents.length}건</span>
@@ -2168,17 +2198,29 @@
                     ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold">${cell.day}</span>`
                     : `<span class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold ${numColor}">${cell.day}</span>`;
 
-                const previewItems = dayEvents.slice(0, 2).map(ev => {
-                    const dotClass = getCategoryDotClass(ev.category);
-                    const labelText = ev.projectName || ev.title || ev.category;
+                // 일정 구분별 건수 집계 후 최대 5줄까지 모두 표시 (생략 없이 전부 노출)
+                const categoryCountMap = new Map();
+                dayEvents.forEach(ev => {
+                    const cat = ev.category || '기타';
+                    categoryCountMap.set(cat, (categoryCountMap.get(cat) || 0) + 1);
+                });
+
+                const orderedCategories = [
+                    ...eventCategoriesList.filter(cat => categoryCountMap.has(cat)),
+                    ...[...categoryCountMap.keys()].filter(cat => !eventCategoriesList.includes(cat))
+                ];
+
+                const previewItems = orderedCategories.slice(0, 5).map(cat => {
+                    const count = categoryCountMap.get(cat);
+                    const dotClass = getCategoryDotClass(cat);
                     return `<div class="flex items-center gap-1 px-1 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[10px] font-semibold text-slate-700 dark:text-zinc-200 truncate leading-none">
                         <span class="w-1.5 h-1.5 rounded-full ${dotClass} shrink-0"></span>
-                        <span class="truncate">${escapeHtml(labelText)}</span>
+                        <span class="truncate">${escapeHtml(cat)} ${count}건</span>
                     </div>`;
                 }).join('');
 
-                const extraBadge = dayEvents.length > 2
-                    ? `<span class="text-[9px] font-bold text-amber-600 dark:text-amber-400 px-1">+${dayEvents.length - 2}건</span>`
+                const extraBadge = orderedCategories.length > 5
+                    ? `<span class="text-[9px] font-bold text-amber-600 dark:text-amber-400 px-1">+${orderedCategories.length - 5}종</span>`
                     : '';
 
                 cellDiv.innerHTML = `
@@ -2186,7 +2228,7 @@
                         ${numBadge}
                         ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400 dark:text-zinc-500">${dayEvents.length}</span>` : ''}
                     </div>
-                    <div class="space-y-0.5 overflow-hidden">
+                    <div class="space-y-0.5">
                         ${previewItems}
                         ${extraBadge}
                     </div>
@@ -2850,18 +2892,34 @@
             }
 
             const statusTabLabel = mainProjectStatusTab === 'COMPLETED' ? '완료현장' : '진행중현장';
-            const headers = ['진행상태', '협력업체', '현장명', '현장규모(kW)', '현장주소', '특이사항'];
+            const headers = ['진행상태', '협력업체', '현장명', '현장규모(kW)', '현장주소', '특이사항', '연결일정건수', '연결된 현장 일정'];
             const csvLines = [
                 headers.join(','),
                 ...filtered.map(p => {
                     const kwVal = getProjectKw(p);
+                    const relatedEvents = calendarEventsData
+                        .filter(ev => ev.projectId === p.id || ev.projectName === p.name)
+                        .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+
+                    const relatedSummary = relatedEvents.map(ev => {
+                        const periodText = ev.scheduleType === 'TENTATIVE'
+                            ? `${ev.tentativeMonth || ''} (미정)`
+                            : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate}~${ev.endDate}`);
+                        const titleText = ev.title || `${ev.category} 일정`;
+                        const memoPart = ev.memo ? ` - ${ev.memo.replace(/\r?\n/g, ' ')}` : '';
+                        const observerPart = ev.observer ? ` (담당: ${ev.observer})` : '';
+                        return `[${periodText}] (${ev.category}) ${titleText}${observerPart}${memoPart}`;
+                    }).join(' / ');
+
                     return [
                         isProjectCompleted(p) ? '완료' : '진행중',
                         p.constructionTeam || '쏠라포스',
                         p.name || '',
                         kwVal > 0 ? kwVal : '',
                         p.address || '',
-                        (p.notes || '').replace(/\r?\n/g, ' ')
+                        (p.notes || '').replace(/\r?\n/g, ' '),
+                        relatedEvents.length,
+                        relatedSummary
                     ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
                 })
             ];
