@@ -202,17 +202,18 @@
         .bg-white { background-color: #ffffff; }
         .bg-slate-50 { background-color: #f8fafc; }
         .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
-        .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
         .bg-slate-100 { background-color: #f1f5f9; }
         .bg-slate-900 { background-color: #0f172a; }
         .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
         .bg-amber-50 { background-color: #fffbeb; }
+        .bg-amber-50\/70 { background-color: rgba(255, 251, 235, 0.7); }
         .bg-amber-500 { background-color: #f59e0b; }
         .bg-emerald-50 { background-color: #ecfdf5; }
         .bg-emerald-400 { background-color: #34d399; }
         .bg-emerald-500 { background-color: #10b981; }
         .bg-sky-50 { background-color: #f0f9ff; }
         .bg-sky-500 { background-color: #0ea5e9; }
+        .bg-blue-50 { background-color: #eff6ff; }
         .bg-blue-500 { background-color: #3b82f6; }
         .bg-purple-50 { background-color: #faf5ff; }
         .bg-purple-500 { background-color: #a855f7; }
@@ -239,6 +240,7 @@
         .text-rose-600 { color: #e11d48; }
         .text-blue-500 { color: #3b82f6; }
         .text-blue-600 { color: #2563eb; }
+        .text-blue-700 { color: #1d4ed8; }
 
         .border-slate-100 { border-color: #f1f5f9; }
         .border-slate-200 { border-color: #e2e8f0; }
@@ -246,7 +248,9 @@
         .border-slate-700 { border-color: #334155; }
         .border-amber-200 { border-color: #fde68a; }
         .border-amber-500 { border-color: #f59e0b; }
+        .border-blue-200 { border-color: #bfdbfe; }
         .border-emerald-200 { border-color: #a7f3d0; }
+        .border-purple-200 { border-color: #e9d5ff; }
         .border-rose-200 { border-color: #fecdd3; }
 
         html.dark .dark\:bg-zinc-900 { background-color: #18181b; }
@@ -254,6 +258,7 @@
         html.dark .dark\:bg-zinc-800 { background-color: #27272a; }
         html.dark .dark\:bg-zinc-800\/60 { background-color: rgba(39, 39, 42, 0.6); }
         html.dark .dark\:bg-zinc-100 { background-color: #f4f4f5; }
+        html.dark .dark\:bg-amber-950\/30 { background-color: rgba(69, 26, 3, 0.3); }
         html.dark .dark\:bg-amber-950\/50 { background-color: rgba(69, 26, 3, 0.5); }
         html.dark .dark\:bg-emerald-950\/50 { background-color: rgba(2, 44, 34, 0.5); }
         html.dark .dark\:bg-sky-950\/50 { background-color: rgba(8, 47, 73, 0.5); }
@@ -512,6 +517,36 @@
             <div id="tentativeList" class="p-3 space-y-2"></div>
         </section>
 
+        <!-- 등록된 현장 목록 보기 카드 -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-800">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">등록된 현장 목록 보기</h2>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="mainProjectsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700">0개 현장</span>
+                    <button type="button" id="btnToggleMainProjects" onclick="toggleMainProjectsSection()"
+                        class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold">
+                        펼치기
+                    </button>
+                </div>
+            </div>
+
+            <div id="mainProjectsBody" class="hidden p-3 space-y-2.5">
+                <div class="flex items-center gap-1.5">
+                    <input type="text" id="mainProjectSearchInput" oninput="renderMainProjectsList()"
+                        placeholder="현장명, 협력업체, 현장주소 검색..."
+                        class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-zinc-100">
+                    <button type="button" onclick="clearMainProjectSearch()"
+                        class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold shrink-0">
+                        초기화
+                    </button>
+                </div>
+                <div id="mainProjectsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+        </section>
+
     </main>
 
     <!-- 하단 고정 원터치 일정 등록 바 (관리자 전용) -->
@@ -751,11 +786,47 @@
                     </button>
                 </form>
 
+                <!-- 기존 등록 현장 정보 수정 폼 (관리자 전용) -->
+                <form id="editProjectFormBox" onsubmit="handleUpdateProject(event)" class="hidden p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-amber-700 dark:text-amber-300">등록된 현장 정보 수정</p>
+                        <button type="button" onclick="cancelEditProject()" class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">수정 취소</button>
+                    </div>
+                    <input type="hidden" id="editProjId">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">협력업체</label>
+                        <select id="editProjTeam"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장명 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="editProjName" required
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">현장주소</label>
+                        <input type="text" id="editProjAddress"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">특이사항</label>
+                        <textarea id="editProjNotes" rows="2"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold">
+                        현장 수정 저장하기
+                    </button>
+                </form>
+
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-700 dark:text-zinc-300">등록된 현장 목록</span>
                         <span id="projectTotalBadge" class="text-[11px] font-semibold text-slate-500">0개 현장</span>
                     </div>
+                    <input type="text" id="managerProjectSearchInput" oninput="renderProjectManagerList()"
+                        placeholder="현장명, 협력업체, 현장주소 검색..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
                     <div id="projectManagerList" class="space-y-2 max-h-60 overflow-y-auto"></div>
                 </div>
             </div>
@@ -1064,10 +1135,101 @@
                 updateSyncStatus('실시간 동기화', 'connected');
                 subscribeRealtimeCollections();
             } catch (err) {
-                console.error('Firebase 연결 오류:', err);
-                updateSyncStatus('로컬 모드', 'offline');
-                loadLocalFallbackData();
-                renderAll();
+                console.warn('Firebase SDK 연결 제한, 클라우드 REST 조회 시도:', err);
+                const fetched = await fetchFirestoreViaRest(firebaseConfig);
+                if (fetched) {
+                    updateSyncStatus('클라우드 조회', 'connected');
+                    saveLocalFallbackData();
+                    renderLegendBar();
+                    renderCategoryChips(document.getElementById('inputCategory')?.value);
+                    renderAllFilterUI();
+                    renderAll();
+                } else {
+                    updateSyncStatus('로컬 모드', 'offline');
+                    loadLocalFallbackData();
+                    renderAll();
+                }
+            }
+        }
+
+        function decodeFirestoreValue(valObj) {
+            if (!valObj || typeof valObj !== 'object') return '';
+            if ('stringValue' in valObj) return valObj.stringValue;
+            if ('integerValue' in valObj) return Number(valObj.integerValue);
+            if ('doubleValue' in valObj) return Number(valObj.doubleValue);
+            if ('booleanValue' in valObj) return Boolean(valObj.booleanValue);
+            if ('nullValue' in valObj) return null;
+            if ('arrayValue' in valObj) {
+                return (valObj.arrayValue.values || []).map(decodeFirestoreValue);
+            }
+            if ('mapValue' in valObj) {
+                const res = {};
+                const fields = valObj.mapValue.fields || {};
+                for (const k of Object.keys(fields)) {
+                    res[k] = decodeFirestoreValue(fields[k]);
+                }
+                return res;
+            }
+            return '';
+        }
+
+        function decodeFirestoreDoc(docItem) {
+            const nameParts = (docItem.name || '').split('/');
+            const id = nameParts[nameParts.length - 1] || '';
+            const fields = docItem.fields || {};
+            const obj = { id };
+            for (const k of Object.keys(fields)) {
+                obj[k] = decodeFirestoreValue(fields[k]);
+            }
+            return obj;
+        }
+
+        async function fetchFirestoreViaRest(firebaseConfig) {
+            try {
+                const projectId = firebaseConfig.projectId || 'solarpos-schedule';
+                const apiKey = firebaseConfig.apiKey || '';
+                const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/artifacts/${encodeURIComponent(appId)}/public/data`;
+                const qs = apiKey ? `?key=${encodeURIComponent(apiKey)}&pageSize=300` : '?pageSize=300';
+
+                const [projRes, evtRes, metaRes] = await Promise.all([
+                    fetch(`${baseUrl}/solarpos_projects${qs}`),
+                    fetch(`${baseUrl}/solarpos_events${qs}`),
+                    fetch(`${baseUrl}/solarpos_meta/filter_lists${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ''}`)
+                ]);
+
+                if (!projRes.ok && !evtRes.ok) return false;
+
+                if (projRes.ok) {
+                    const projJson = await projRes.json();
+                    const docs = Array.isArray(projJson.documents) ? projJson.documents : [];
+                    if (docs.length > 0) {
+                        projectsData = docs.map(decodeFirestoreDoc);
+                    }
+                }
+
+                if (evtRes.ok) {
+                    const evtJson = await evtRes.json();
+                    const docs = Array.isArray(evtJson.documents) ? evtJson.documents : [];
+                    if (docs.length > 0) {
+                        calendarEventsData = docs.map(decodeFirestoreDoc);
+                    }
+                }
+
+                if (metaRes.ok) {
+                    const metaJson = await metaRes.json();
+                    const metaData = decodeFirestoreDoc(metaJson);
+                    if (Array.isArray(metaData.partnerCompanies) && metaData.partnerCompanies.length > 0) {
+                        partnerCompaniesList = [...metaData.partnerCompanies];
+                    }
+                    if (Array.isArray(metaData.eventCategories) && metaData.eventCategories.length > 0) {
+                        eventCategoriesList = [...metaData.eventCategories];
+                    }
+                }
+
+                return projectsData.length > 0 || calendarEventsData.length > 0;
+            } catch (e) {
+                console.warn('Firestore REST 조회 실패:', e);
+                return false;
             }
         }
 
@@ -1582,7 +1744,75 @@
             renderCalendar();
             renderSelectedDatePanel();
             renderTentativePanel();
+            renderMainProjectsList();
             updateBottomBarLabel();
+        }
+
+        function toggleMainProjectsSection() {
+            const bodyEl = document.getElementById('mainProjectsBody');
+            const btnEl = document.getElementById('btnToggleMainProjects');
+            if (!bodyEl || !btnEl) return;
+            const willShow = bodyEl.classList.contains('hidden');
+            bodyEl.classList.toggle('hidden', !willShow);
+            btnEl.textContent = willShow ? '접기' : '펼치기';
+            if (willShow) renderMainProjectsList();
+        }
+
+        function clearMainProjectSearch() {
+            const inputEl = document.getElementById('mainProjectSearchInput');
+            if (inputEl) inputEl.value = '';
+            renderMainProjectsList();
+        }
+
+        function renderMainProjectsList() {
+            const countBadge = document.getElementById('mainProjectsCountBadge');
+            const listEl = document.getElementById('mainProjectsList');
+            const searchInput = document.getElementById('mainProjectSearchInput');
+            if (!listEl) return;
+
+            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const filtered = projectsData.filter(p => {
+                const teamMatch = appliedTeams.size === 0 || appliedTeams.has(p.constructionTeam || '쏠라포스');
+                if (!teamMatch) return false;
+                if (!keyword) return true;
+                return (
+                    (p.name || '').toLowerCase().includes(keyword) ||
+                    (p.constructionTeam || '').toLowerCase().includes(keyword) ||
+                    (p.address || '').toLowerCase().includes(keyword) ||
+                    (p.notes || '').toLowerCase().includes(keyword)
+                );
+            });
+
+            if (countBadge) {
+                countBadge.textContent = keyword ? `${filtered.length} / ${projectsData.length}개 현장` : `${filtered.length}개 현장`;
+            }
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">표시할 등록 현장이 없습니다.</div>`;
+                return;
+            }
+
+            const isAdmin = accessMode === 'admin';
+            listEl.innerHTML = filtered.map(p => `<div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 flex items-start justify-between gap-2">
+                <div class="min-w-0 space-y-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
+                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    ${p.address ? `<p class="text-[11px] text-slate-600 dark:text-zinc-300 truncate">${escapeHtml(p.address)}</p>` : ''}
+                    ${p.notes ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 whitespace-pre-wrap">${escapeHtml(p.notes)}</p>` : ''}
+                </div>
+                ${isAdmin ? `<button type="button" onclick="openEditProjectFromMain('${p.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shrink-0">
+                    수정
+                </button>` : ''}
+            </div>`).join('');
+        }
+
+        function openEditProjectFromMain(projId) {
+            if (accessMode !== 'admin') return;
+            openProjectManager();
+            startEditProject(projId);
         }
 
         function renderCalendar() {
@@ -1720,7 +1950,10 @@
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 truncate">${escapeHtml(teamName)}</span>
                     </div>
-                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">${escapeHtml(periodText)}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">${escapeHtml(periodText)}</span>
+                        ${isAdmin ? `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold text-amber-600 dark:text-amber-400">수정</span>` : ''}
+                    </div>
                 </div>
                 <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(ev.projectName)}</div>
                 ${ev.title ? `<div class="text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">${escapeHtml(ev.title)}</div>` : ''}
@@ -2017,13 +2250,91 @@
                 showToast('보기 전용 모드에서는 현장 관리를 열 수 없습니다.');
                 return;
             }
+            cancelEditProject();
             renderProjectTeamSelect();
             renderProjectManagerList();
             document.getElementById('projectManagerModal').classList.remove('hidden');
         }
 
         function closeProjectManager() {
+            cancelEditProject();
             document.getElementById('projectManagerModal').classList.add('hidden');
+        }
+
+        function startEditProject(projId) {
+            if (accessMode !== 'admin') return;
+            const proj = projectsData.find(p => p.id === projId);
+            if (!proj) return;
+
+            const editBox = document.getElementById('editProjectFormBox');
+            const teamSel = document.getElementById('editProjTeam');
+            const teams = getAllTeamOptions();
+            if (teamSel) {
+                teamSel.innerHTML = teams.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+                teamSel.value = teams.includes(proj.constructionTeam) ? proj.constructionTeam : (teams[0] || '쏠라포스');
+            }
+
+            document.getElementById('editProjId').value = proj.id;
+            document.getElementById('editProjName').value = proj.name || '';
+            document.getElementById('editProjAddress').value = proj.address || '';
+            document.getElementById('editProjNotes').value = proj.notes || '';
+            if (editBox) {
+                editBox.classList.remove('hidden');
+                editBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function cancelEditProject() {
+            const editBox = document.getElementById('editProjectFormBox');
+            if (editBox) editBox.classList.add('hidden');
+            const idEl = document.getElementById('editProjId');
+            if (idEl) idEl.value = '';
+        }
+
+        async function handleUpdateProject(e) {
+            e.preventDefault();
+            if (accessMode !== 'admin') return;
+
+            const editId = document.getElementById('editProjId').value.trim();
+            const team = document.getElementById('editProjTeam').value;
+            const name = document.getElementById('editProjName').value.trim();
+            const address = document.getElementById('editProjAddress').value.trim();
+            const notes = document.getElementById('editProjNotes').value.trim();
+            if (!editId || !name) return;
+
+            const idx = projectsData.findIndex(p => p.id === editId);
+            if (idx < 0) return;
+
+            const updatedProj = {
+                ...projectsData[idx],
+                constructionTeam: team,
+                name,
+                address,
+                notes,
+                updatedAt: Date.now()
+            };
+            projectsData[idx] = updatedProj;
+
+            // 해당 현장을 참조하는 일정의 현장명도 함께 동기화
+            const affectedEvents = [];
+            calendarEventsData = calendarEventsData.map(ev => {
+                if (ev.projectId === editId && ev.projectName !== name) {
+                    const updatedEv = { ...ev, projectName: name, updatedAt: Date.now() };
+                    affectedEvents.push(updatedEv);
+                    return updatedEv;
+                }
+                return ev;
+            });
+
+            cancelEditProject();
+            renderProjectManagerList();
+            renderAllFilterUI();
+            renderAll();
+            await saveProjectToCloud(updatedProj);
+            for (const ev of affectedEvents) {
+                await saveEventToCloud(ev);
+            }
+            showToast('현장 정보가 수정되었습니다.');
         }
 
         async function handleAddProject(e) {
@@ -2053,6 +2364,7 @@
 
             renderProjectManagerList();
             renderAllFilterUI();
+            renderAll();
             await saveProjectToCloud(newProj);
             showToast('새 현장이 등록되었습니다.');
         }
@@ -2060,14 +2372,28 @@
         function renderProjectManagerList() {
             const listEl = document.getElementById('projectManagerList');
             const badgeEl = document.getElementById('projectTotalBadge');
-            if (badgeEl) badgeEl.textContent = `${projectsData.length}개 현장`;
+            const searchInput = document.getElementById('managerProjectSearchInput');
+            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
-            if (projectsData.length === 0) {
+            const filteredProjects = keyword
+                ? projectsData.filter(p =>
+                    (p.name || '').toLowerCase().includes(keyword) ||
+                    (p.constructionTeam || '').toLowerCase().includes(keyword) ||
+                    (p.address || '').toLowerCase().includes(keyword) ||
+                    (p.notes || '').toLowerCase().includes(keyword)
+                )
+                : projectsData;
+
+            if (badgeEl) {
+                badgeEl.textContent = keyword ? `${filteredProjects.length} / ${projectsData.length}개 현장` : `${projectsData.length}개 현장`;
+            }
+
+            if (filteredProjects.length === 0) {
                 listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">등록된 현장이 없습니다.</div>`;
                 return;
             }
 
-            listEl.innerHTML = projectsData.map(p => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-start justify-between gap-2">
+            listEl.innerHTML = filteredProjects.map(p => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-start justify-between gap-2">
                 <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-1.5">
                         <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
@@ -2076,7 +2402,10 @@
                     ${p.address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.address)}</p>` : ''}
                     ${p.notes ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
-                <button type="button" onclick="removeProject('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold shrink-0">삭제</button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="startEditProject('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[11px] font-bold">수정</button>
+                    <button type="button" onclick="removeProject('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold">삭제</button>
+                </div>
             </div>`).join('');
         }
 
@@ -2085,6 +2414,7 @@
             projectsData = projectsData.filter(p => p.id !== projId);
             renderProjectManagerList();
             renderAllFilterUI();
+            renderAll();
             await deleteProjectFromCloud(projId);
             showToast('현장이 삭제되었습니다.');
         }
@@ -2196,7 +2526,14 @@
         window.openProjectManager = openProjectManager;
         window.closeProjectManager = closeProjectManager;
         window.handleAddProject = handleAddProject;
+        window.startEditProject = startEditProject;
+        window.cancelEditProject = cancelEditProject;
+        window.handleUpdateProject = handleUpdateProject;
         window.removeProject = removeProject;
+        window.toggleMainProjectsSection = toggleMainProjectsSection;
+        window.clearMainProjectSearch = clearMainProjectSearch;
+        window.renderMainProjectsList = renderMainProjectsList;
+        window.openEditProjectFromMain = openEditProjectFromMain;
 
         (function initApp() {
             let savedTheme = false;
