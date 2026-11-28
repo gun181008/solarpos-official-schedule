@@ -10,12 +10,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>쏠라포스 현장 일정 캘린더</title>
 
-    <!-- 홈 화면 앱 아이콘 (solarPOS 브랜드 SVG 인라인 데이터 URI) -->
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23ffffff'/%3E%3Ctext x='16' y='100' fill='%231c1917' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='35' letter-spacing='-1.2'%3Esolar%3Ctspan fill='%23e63917'%3EPOS%3C/tspan%3E%3C/text%3E%3Ctext x='24' y='138' fill='%23475569' font-family='sans-serif' font-weight='700' font-size='19'%3E쏠라포스 일정%3C/text%3E%3C/svg%3E">
     <link id="pwaManifestLink" rel="manifest" href="">
 
     <script>
-        // 단일 HTML 파일에서도 모바일 홈 화면 '앱 설치(PWA)'가 동작하도록 Web Manifest 동적 등록
         (function() {
             try {
                 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#ffffff"/><text x="44" y="285" fill="#1c1917" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="100" letter-spacing="-3">solar<tspan fill="#e63917">POS</tspan></text><text x="68" y="395" fill="#475569" font-family="sans-serif" font-weight="700" font-size="54">쏠라포스 일정</text></svg>`;
@@ -43,7 +41,6 @@
     </script>
 
     <style>
-        /* 모바일 및 사내 보안망 환경 최적화 내장 스타일시트 */
         *, ::before, ::after {
             box-sizing: border-box;
             border-width: 0;
@@ -61,7 +58,7 @@
             background-color: #f1f5f9;
             color: #0f172a;
             -webkit-font-smoothing: antialiased;
-            padding-bottom: calc(88px + env(safe-area-inset-bottom));
+            padding-bottom: calc(92px + env(safe-area-inset-bottom));
             transition: background-color 0.2s, color 0.2s;
             overflow-x: hidden;
         }
@@ -72,7 +69,6 @@
         button { background: transparent; cursor: pointer; }
         svg { display: block; }
 
-        /* 유틸리티 클래스 */
         .hidden { display: none !important; }
         .flex { display: flex; }
         .inline-flex { display: inline-flex; }
@@ -93,6 +89,7 @@
         .gap-2 { gap: 0.5rem; }
         .gap-2\.5 { gap: 0.625rem; }
         .gap-3 { gap: 0.75rem; }
+        .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
         .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
         .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
         .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
@@ -132,8 +129,8 @@
         .h-6 { height: 1.5rem; }
         .min-w-0 { min-width: 0; }
         .max-w-lg { max-width: 32rem; }
+        .max-h-40 { max-height: 10rem; }
         .max-h-44 { max-height: 11rem; }
-        .max-h-52 { max-height: 13rem; }
         .max-h-60 { max-height: 15rem; }
         .max-h-\[85vh\] { max-height: 85vh; }
         .max-h-\[90vh\] { max-height: 90vh; }
@@ -141,8 +138,10 @@
 
         .p-1\.5 { padding: 0.375rem; }
         .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
         .p-3 { padding: 0.75rem; }
         .p-4 { padding: 1rem; }
+        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
         .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
         .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
         .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
@@ -158,14 +157,15 @@
         .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
         .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
         .pt-1 { padding-top: 0.25rem; }
+        .pt-1\.5 { padding-top: 0.375rem; }
         .pt-2 { padding-top: 0.5rem; }
         .pt-2\.5 { padding-top: 0.625rem; }
         .pt-3 { padding-top: 0.75rem; }
+        .pb-1 { padding-bottom: 0.25rem; }
         .pb-2 { padding-bottom: 0.5rem; }
         .mt-0\.5 { margin-top: 0.125rem; }
         .mt-1 { margin-top: 0.25rem; }
-        .mb-0\.5 { margin-bottom: 0.125rem; }
-        .mb-1 { margin-bottom: 0.25rem; }
+        .mt-1\.5 { margin-top: 0.375rem; }
 
         .text-\[9px\] { font-size: 9px; line-height: 11px; }
         .text-\[10px\] { font-size: 10px; line-height: 13px; }
@@ -199,7 +199,6 @@
         .overflow-hidden { overflow: hidden; }
         .overflow-y-auto { overflow-y: auto; }
 
-        /* 색상 스타일 */
         .bg-white { background-color: #ffffff; }
         .bg-slate-50 { background-color: #f8fafc; }
         .bg-slate-100 { background-color: #f1f5f9; }
@@ -239,6 +238,7 @@
         .text-rose-600 { color: #e11d48; }
         .text-blue-500 { color: #3b82f6; }
 
+        .border-slate-100 { border-color: #f1f5f9; }
         .border-slate-200 { border-color: #e2e8f0; }
         .border-slate-300 { border-color: #cbd5e1; }
         .border-slate-700 { border-color: #334155; }
@@ -249,7 +249,6 @@
         .border-purple-200 { border-color: #e9d5ff; }
         .border-rose-200 { border-color: #fecdd3; }
 
-        /* 다크모드 */
         html.dark .dark\:bg-zinc-900 { background-color: #18181b; }
         html.dark .dark\:bg-zinc-950 { background-color: #09090b; }
         html.dark .dark\:bg-zinc-800 { background-color: #27272a; }
@@ -281,9 +280,8 @@
         html.dark .dark\:border-rose-800 { border-color: #9f1239; }
         html.dark .dark\:fill-white { fill: #ffffff; }
 
-        /* 모바일 전용 캘린더 셀 & 바텀시트 애니메이션 */
         .cal-cell {
-            min-height: 54px;
+            min-height: 58px;
             display: flex;
             flex-direction: column;
             align-items: stretch;
@@ -319,11 +317,10 @@
 </head>
 <body>
 
-    <!-- 상단 앱 헤더 (좁은 화면에서도 겹치지 않도록 유연한 배치) -->
+    <!-- 상단 앱 헤더 -->
     <header class="sticky top-0 z-30 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 px-3 py-2.5 shadow-sm">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
-                <!-- 쏠라포스(solarPOS) 브랜드 로고 -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 64" class="h-5 w-auto shrink-0" aria-label="solarPOS">
                     <text x="2" y="48" fill="#1c1917" class="dark:fill-white" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="52" letter-spacing="-1.8">solar<tspan fill="#e63917">POS</tspan></text>
                 </svg>
@@ -331,22 +328,19 @@
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
-                <!-- 저장 상태 배지 -->
                 <div id="syncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold whitespace-nowrap">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span id="syncPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span id="syncDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
-                    <span id="syncLabel">연결중</span>
+                    <span id="syncLabel">실시간 동기화</span>
                 </div>
 
-                <!-- 권한 모드 전환 버튼 -->
                 <button type="button" id="roleToggleBtn" onclick="toggleAccessMode()"
                     class="inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap">
                     <span id="roleModeLabel">관리자</span>
                 </button>
 
-                <!-- 다크/라이트 테마 버튼 -->
                 <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" aria-label="테마 변경">
                     <svg id="iconMoon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -362,10 +356,10 @@
     <!-- 메인 컨텐츠 -->
     <main class="max-w-lg mx-auto px-3 pt-3 space-y-3">
 
-        <!-- 상단 필터 바: 협력업체 및 일정 구분 다중 선택 (항목 체크 시 닫히지 않고 '확인' 버튼 클릭 시 반영) -->
+        <!-- 상단 필터 바: 협력업체 및 일정 구분 다중 선택 -->
         <section class="relative z-20 space-y-2" id="multiFilterSection">
             <div class="grid grid-cols-2 gap-2">
-                <!-- 협력업체 중복 선택 트리거 -->
+                <!-- 협력업체 중복 선택 -->
                 <div class="relative">
                     <button type="button" id="teamFilterBtn" onclick="toggleFilterPopover('team')"
                         class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm flex items-center justify-between gap-1.5">
@@ -375,14 +369,13 @@
                         </svg>
                     </button>
 
-                    <!-- 협력업체 중복 선택 팝오버 -->
                     <div id="teamFilterPopover" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg p-2.5 space-y-2 z-40">
                         <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-zinc-800">
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">협력업체 중복 선택</span>
                             <button type="button" onclick="resetDraftFilter('team')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
                         </div>
                         <div id="teamAdminAddRow" class="hidden flex items-center gap-1.5" onclick="event.stopPropagation()">
-                            <input type="text" id="newTeamInput" placeholder="새 협력업체명 입력"
+                            <input type="text" id="newTeamInput" placeholder="새 협력업체 입력"
                                 onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomFilterItem('team');}"
                                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs">
                             <button type="button" onclick="addCustomFilterItem('team')"
@@ -404,7 +397,7 @@
                     </div>
                 </div>
 
-                <!-- 일정 구분 중복 선택 트리거 -->
+                <!-- 일정 구분 중복 선택 -->
                 <div class="relative">
                     <button type="button" id="categoryFilterBtn" onclick="toggleFilterPopover('category')"
                         class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm flex items-center justify-between gap-1.5">
@@ -414,7 +407,6 @@
                         </svg>
                     </button>
 
-                    <!-- 일정 구분 중복 선택 팝오버 -->
                     <div id="categoryFilterPopover" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg p-2.5 space-y-2 z-40">
                         <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-zinc-800">
                             <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">일정 구분 중복 선택</span>
@@ -447,7 +439,6 @@
 
         <!-- 월간 캘린더 카드 -->
         <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-            <!-- 월 네비게이션 -->
             <div class="px-3 py-2 border-b border-slate-200 dark:border-zinc-800 space-y-1.5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1">
@@ -474,17 +465,9 @@
                     </div>
                 </div>
 
-                <!-- 색상 범례 -->
-                <div class="flex items-center justify-between gap-2 px-1 py-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>미팅</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>실측</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>시공</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>AS</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>기타</span>
-                </div>
+                <div id="legendBar" class="flex items-center justify-between gap-2 px-1 py-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300 overflow-x-auto"></div>
             </div>
 
-            <!-- 요일 헤더 -->
             <div class="grid grid-cols-7 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 text-center text-[11px] font-bold py-1.5">
                 <div class="text-rose-500">일</div>
                 <div class="text-slate-600 dark:text-zinc-300">월</div>
@@ -495,7 +478,6 @@
                 <div class="text-blue-500">토</div>
             </div>
 
-            <!-- 날짜 셀 그리드 -->
             <div id="calendarGrid" class="grid grid-cols-7"></div>
         </section>
 
@@ -644,7 +626,6 @@
                 <input type="hidden" id="inputProjectId">
                 <input type="hidden" id="inputScheduleType" value="CONFIRMED">
 
-                <!-- 1. 현장(프로젝트) 검색 및 선택 -->
                 <div class="relative">
                     <div class="flex items-center justify-between mb-1">
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300">현장명 (현장 검색 또는 직접 입력) <span class="text-rose-500">*</span></label>
@@ -658,20 +639,12 @@
                     <div id="projectDropdown" class="hidden mt-1 max-h-44 overflow-y-auto rounded-xl bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 shadow-lg"></div>
                 </div>
 
-                <!-- 2. 일정 구분 빠른 탭 버튼 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">일정 구분 <span class="text-rose-500">*</span></label>
-                    <div class="grid grid-cols-5 gap-1.5" id="categoryChipGroup">
-                        <button type="button" onclick="selectCategoryChip('미팅')" data-cat="미팅" class="cat-chip py-2 rounded-xl border text-xs font-bold bg-amber-500 text-white border-amber-500">미팅</button>
-                        <button type="button" onclick="selectCategoryChip('실측')" data-cat="실측" class="cat-chip py-2 rounded-xl border text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700">실측</button>
-                        <button type="button" onclick="selectCategoryChip('시공')" data-cat="시공" class="cat-chip py-2 rounded-xl border text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700">시공</button>
-                        <button type="button" onclick="selectCategoryChip('AS')" data-cat="AS" class="cat-chip py-2 rounded-xl border text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700">AS</button>
-                        <button type="button" onclick="selectCategoryChip('기타')" data-cat="기타" class="cat-chip py-2 rounded-xl border text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700">기타</button>
-                    </div>
+                    <div id="categoryChipGroup" class="flex flex-wrap gap-1.5"></div>
                     <input type="hidden" id="inputCategory" value="미팅">
                 </div>
 
-                <!-- 3. 일정 유형 전환 (확정 / 예정) -->
                 <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
                     <button type="button" id="btnTypeConfirmed" onclick="setScheduleType('CONFIRMED')"
                         class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
@@ -683,7 +656,6 @@
                     </button>
                 </div>
 
-                <!-- 날짜 입력 필드 (시작일 / 종료일) -->
                 <div id="confirmedFields" class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">시작일 <span class="text-rose-500">*</span></label>
@@ -697,7 +669,6 @@
                     </div>
                 </div>
 
-                <!-- 4. 세부 일정 내용 & 입회자 -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">세부 내용</label>
@@ -711,14 +682,12 @@
                     </div>
                 </div>
 
-                <!-- 5. 현장 메모 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">현장 메모 / 특이사항</label>
                     <textarea id="inputMemo" rows="2" placeholder="방문 시간, 현장 담당자 연락처, 안전 유의사항 등"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm"></textarea>
                 </div>
 
-                <!-- 저장 / 삭제 버튼 -->
                 <div class="pt-2 flex items-center gap-2 bottom-bar">
                     <button type="button" id="btnDeleteEvent" onclick="deleteEvent()"
                         class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-sm font-bold">
@@ -737,7 +706,7 @@
         </div>
     </div>
 
-    <!-- 모바일 바텀시트 2: 쏠라포스 현장 및 협력업체 등록/관리 모달 -->
+    <!-- 모바일 바텀시트 2: 쏠라포스 현장 등록/관리 모달 -->
     <div id="projectManagerModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
         <div class="fixed inset-0 bg-slate-900/60" onclick="closeProjectManager()"></div>
         <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-slate-200 dark:border-zinc-800 shadow-lg animate-sheet max-h-[90vh] overflow-y-auto">
@@ -754,7 +723,6 @@
                     </button>
                 </div>
 
-                <!-- 새 현장 추가 폼 -->
                 <form onsubmit="handleAddProject(event)" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2.5">
                     <p class="text-xs font-bold text-slate-800 dark:text-zinc-200">+ 신규 태양광 현장 등록</p>
                     <div>
@@ -783,7 +751,6 @@
                     </button>
                 </form>
 
-                <!-- 등록된 현장 목록 -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-700 dark:text-zinc-300">등록된 현장 목록</span>
@@ -816,7 +783,6 @@
         let currentUser = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'solarpos-official-schedule';
 
-        // 쏠라포스 전용 Firebase 실시간 클라우드 설정
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCx188UZ4sAnG-415ww5tgu1I5DSdFHDHU",
             authDomain: "solarpos-schedule.firebaseapp.com",
@@ -831,1132 +797,1389 @@
         let calendarEventsData = [];
         let isSeeded = false;
 
-        // 확정 적용된 다중 선택 상태 (빈 Set = 전체 보기)
+        // 확정 적용된 다중 선택 필터 상태 (빈 Set = 전체 표시)
         let appliedTeams = new Set();
         let appliedCategories = new Set();
 
-        // 팝오버를 열었을 때만 사용하는 임시 초안 상태 ('확인' 누르기 전까지는 달력/목록에 미반영)
+        // 팝오버 편집 중 임시 체크 상태 ('확인' 버튼 누를 때만 확정 반영)
         let draftTeams = new Set();
         let draftCategories = new Set();
-        let activeFilterPopover = null;
+        let activePopover = null;
 
-        // 권한 모드 결정 (?mode=view 파라미터 지원, 기본값은 admin)
+        // 권한 모드: ?mode=view 이면 보기 전용(전환 불가), 그 외 기본값은 'admin'
         const urlParams = new URLSearchParams(window.location.search);
-        let currentRoleMode = urlParams.get('mode') === 'view' ? 'view' : 'admin';
+        const isLockedViewOnly = urlParams.get('mode') === 'view';
+        let accessMode = isLockedViewOnly ? 'view' : 'admin';
 
-        const todayObj = new Date();
-        let viewDate = new Date(todayObj.getFullYear(), todayObj.getMonth(), 1);
-        window.selectedDateStr = formatDateISO(todayObj);
+        const now = new Date();
+        let currentYear = now.getFullYear();
+        let currentMonth = now.getMonth();
+        let selectedDateStr = formatDateISO(now);
 
-        function isAdminMode() {
-            return currentRoleMode === 'admin';
+        function getCategoryDotClass(cat) {
+            const colorCycle = ['bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-purple-500', 'bg-sky-500'];
+            const idx = eventCategoriesList.indexOf(cat);
+            return colorCycle[idx >= 0 ? idx % colorCycle.length : 4];
         }
 
-        function formatDateISO(d) {
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        function getCategoryPillClass(cat) {
+            const pillCycle = [
+                'bg-blue-50 text-blue-700 border-blue-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800',
+                'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
+                'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800',
+                'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-800',
+                'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800',
+                'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800'
+            ];
+            const idx = eventCategoriesList.indexOf(cat);
+            return pillCycle[idx >= 0 ? idx % pillCycle.length : 4];
         }
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+        function renderLegendBar() {
+            const legend = document.getElementById('legendBar');
+            if (!legend) return;
+            legend.innerHTML = eventCategoriesList.map(cat => `
+                <span class="inline-flex items-center gap-1 shrink-0">
+                    <span class="w-2 h-2 rounded-full ${getCategoryDotClass(cat)}"></span>${escapeHtml(cat)}
+                </span>
+            `).join('');
         }
 
-        function updateSyncStatus(statusText, isConnected = true) {
-            const labelEl = document.getElementById('syncLabel');
-            const dotEl = document.getElementById('syncDot');
-            const pingEl = document.getElementById('syncPing');
-            if (labelEl) labelEl.textContent = statusText;
-            if (dotEl) {
-                dotEl.className = `relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        function renderCategoryChips(selectedCat) {
+            const group = document.getElementById('categoryChipGroup');
+            if (!group) return;
+            const current = selectedCat || eventCategoriesList[0] || '미팅';
+            document.getElementById('inputCategory').value = current;
+            group.innerHTML = eventCategoriesList.map(cat => {
+                const isSelected = cat === current;
+                return `<button type="button" onclick="selectCategoryChip('${escapeAttr(cat)}')" data-cat="${escapeAttr(cat)}"
+                    class="cat-chip px-2.5 py-1.5 rounded-xl border text-xs ${isSelected
+                        ? 'font-bold bg-amber-500 text-white border-amber-500'
+                        : 'font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700'}">${escapeHtml(cat)}</button>`;
+            }).join('');
+        }
+
+        function updateSyncStatus(statusText, state = 'connected') {
+            const label = document.getElementById('syncLabel');
+            const dot = document.getElementById('syncDot');
+            const ping = document.getElementById('syncPing');
+            const badge = document.getElementById('syncBadge');
+            if (!label || !dot || !ping || !badge) return;
+
+            label.textContent = statusText;
+            if (state === 'connected') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold whitespace-nowrap';
+                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+                ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+            } else if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-semibold whitespace-nowrap';
+                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
+                ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-[10px] font-semibold whitespace-nowrap';
+                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-400';
+                ping.className = 'hidden';
             }
-            if (pingEl) {
-                pingEl.classList.toggle('hidden', !isConnected);
-            }
         }
 
-        // 권한 모드 UI 반영
         function applyRoleUI() {
-            const admin = isAdminMode();
+            const isAdmin = accessMode === 'admin';
+            const modeLabel = document.getElementById('roleModeLabel');
+            const toggleBtn = document.getElementById('roleToggleBtn');
             const bottomBar = document.getElementById('adminBottomBar');
-            const addTentativeBtn = document.getElementById('btnAddTentative');
-            const roleLabel = document.getElementById('roleModeLabel');
-            const roleBtn = document.getElementById('roleToggleBtn');
-            const teamAddRow = document.getElementById('teamAdminAddRow');
-            const catAddRow = document.getElementById('categoryAdminAddRow');
+            const btnAddTentative = document.getElementById('btnAddTentative');
+            const teamAdminAddRow = document.getElementById('teamAdminAddRow');
+            const categoryAdminAddRow = document.getElementById('categoryAdminAddRow');
 
-            if (bottomBar) bottomBar.classList.toggle('hidden', !admin);
-            if (addTentativeBtn) addTentativeBtn.classList.toggle('hidden', !admin);
-            if (teamAddRow) teamAddRow.classList.toggle('hidden', !admin);
-            if (catAddRow) catAddRow.classList.toggle('hidden', !admin);
-            if (roleLabel) roleLabel.textContent = admin ? '관리자' : '보기전용';
-            if (roleBtn) {
-                roleBtn.disabled = !admin;
-                roleBtn.className = admin
-                    ? 'inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap'
-                    : 'inline-flex items-center px-2 py-1 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-bold cursor-default whitespace-nowrap';
+            if (modeLabel) {
+                modeLabel.textContent = isAdmin ? '관리자' : '보기 전용';
             }
-            document.body.style.paddingBottom = admin ? 'calc(88px + env(safe-area-inset-bottom))' : '24px';
-            if (!admin && activeFilterPopover) {
-                renderDraftOptions(activeFilterPopover);
+            if (toggleBtn) {
+                toggleBtn.className = isAdmin
+                    ? 'inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap'
+                    : 'inline-flex items-center px-2 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold whitespace-nowrap';
+            }
+            if (bottomBar) {
+                bottomBar.classList.toggle('hidden', !isAdmin);
+            }
+            if (btnAddTentative) {
+                btnAddTentative.classList.toggle('hidden', !isAdmin);
+            }
+            if (teamAdminAddRow) {
+                teamAdminAddRow.classList.toggle('hidden', !isAdmin);
+            }
+            if (categoryAdminAddRow) {
+                categoryAdminAddRow.classList.toggle('hidden', !isAdmin);
+            }
+            document.body.style.paddingBottom = isAdmin
+                ? 'calc(92px + env(safe-area-inset-bottom))'
+                : 'calc(28px + env(safe-area-inset-bottom))';
+
+            renderAllFilterUI();
+        }
+
+        function buildViewOnlyShareUrl() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('mode', 'view');
+            return url.toString();
+        }
+
+        function toggleAccessMode() {
+            if (isLockedViewOnly) {
+                showToast('보기 전용 링크로 접속되어 관리자 전환이 제한됩니다.');
+                return;
+            }
+            const shareInput = document.getElementById('viewOnlyShareUrl');
+            if (shareInput) shareInput.value = buildViewOnlyShareUrl();
+            document.getElementById('roleSwitchModal').classList.remove('hidden');
+        }
+
+        function closeRoleSwitchModal() {
+            document.getElementById('roleSwitchModal').classList.add('hidden');
+        }
+
+        function applyRoleMode(nextMode) {
+            if (isLockedViewOnly && nextMode === 'admin') {
+                showToast('보기 전용 링크에서는 관리자 모드로 전환할 수 없습니다.');
+                return;
+            }
+            accessMode = nextMode === 'view' ? 'view' : 'admin';
+            applyRoleUI();
+            renderAll();
+            closeRoleSwitchModal();
+            showToast(accessMode === 'admin' ? '관리자 모드로 전환되었습니다.' : '보기 전용 모드로 전환되었습니다.');
+        }
+
+        function copyViewOnlyUrl() {
+            const shareUrl = buildViewOnlyShareUrl();
+            const input = document.getElementById('viewOnlyShareUrl');
+            if (input) {
+                input.value = shareUrl;
+                input.select();
+                input.setSelectionRange(0, shareUrl.length);
+            }
+            try {
+                if (document.execCommand('copy')) {
+                    showToast('보기 전용 링크가 복사되었습니다.');
+                    return;
+                }
+            } catch (e) {}
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl)
+                    .then(() => showToast('보기 전용 링크가 복사되었습니다.'))
+                    .catch(() => showToast('링크를 길게 눌러 복사해 주세요.'));
+            } else {
+                showToast('링크를 길게 눌러 복사해 주세요.');
             }
         }
 
-        // 실시간 클라우드 구독 시작
-        async function initRealtimeCloud() {
-            try {
-                const firebaseConfig = typeof __firebase_config !== 'undefined'
-                    ? JSON.parse(__firebase_config)
-                    : DEFAULT_FIREBASE_CONFIG;
+        function openViewDetailModal(eventId) {
+            const ev = calendarEventsData.find(item => item.id === eventId);
+            if (!ev) return;
 
+            const proj = projectsData.find(p => p.id === ev.projectId);
+            const teamName = proj?.constructionTeam || '미지정';
+            const addressText = proj?.address || '등록된 현장주소 없음';
+            const projNotes = proj?.notes || '';
+
+            const dateText = ev.scheduleType === 'TENTATIVE'
+                ? `${ev.tentativeMonth || currentYear + '-' + String(currentMonth + 1).padStart(2, '0')} (${ev.tentativePeriod || '날짜 미정'})`
+                : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`);
+
+            const contentEl = document.getElementById('viewDetailContent');
+            contentEl.innerHTML = `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">${escapeHtml(teamName)}</span>
+                        ${ev.scheduleType === 'TENTATIVE' ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">예정</span>' : ''}
+                    </div>
+                    <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName)}</p>
+                    <p class="text-xs font-semibold text-slate-700 dark:text-zinc-200">${escapeHtml(ev.title || ev.category + ' 일정')}</p>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-slate-400 font-semibold shrink-0">일정 기간</span>
+                        <span class="font-bold text-slate-800 dark:text-zinc-200 text-right">${escapeHtml(dateText)}</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-slate-400 font-semibold shrink-0">현장 주소</span>
+                        <span class="font-medium text-slate-700 dark:text-zinc-300 text-right">${escapeHtml(addressText)}</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-slate-400 font-semibold shrink-0">입회자/담당</span>
+                        <span class="font-medium text-slate-700 dark:text-zinc-300 text-right">${escapeHtml(ev.observer || '-')}</span>
+                    </div>
+                    ${ev.memo ? `
+                        <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <p class="text-slate-400 font-semibold mb-1">일정 메모</p>
+                            <p class="text-slate-700 dark:text-zinc-300 whitespace-pre-wrap">${escapeHtml(ev.memo)}</p>
+                        </div>
+                    ` : ''}
+                    ${projNotes ? `
+                        <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <p class="text-slate-400 font-semibold mb-1">현장 특이사항</p>
+                            <p class="text-slate-700 dark:text-zinc-300 whitespace-pre-wrap">${escapeHtml(projNotes)}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            document.getElementById('viewDetailModal').classList.remove('hidden');
+        }
+
+        function closeViewDetailModal() {
+            document.getElementById('viewDetailModal').classList.add('hidden');
+        }
+
+        async function initFirebaseAndSync() {
+            let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                    if (parsed && parsed.apiKey) firebaseConfig = parsed;
+                } catch (e) {}
+            }
+
+            try {
+                updateSyncStatus('연결중', 'syncing');
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
+                    await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                    await signInAnonymously(auth);
                 }
-
-                if (!currentUser) return;
-
-                let projectsLoaded = false;
-                let eventsLoaded = false;
-
-                const projectsCol = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects');
-                const eventsCol = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_events');
-                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_meta', 'filter_lists');
-
-                onSnapshot(metaDocRef, (snap) => {
-                    if (snap.exists()) {
-                        const data = snap.data() || {};
-                        if (Array.isArray(data.teams) && data.teams.length > 0) {
-                            partnerCompaniesList = data.teams.map(t => String(t).trim()).filter(Boolean);
-                        }
-                        if (Array.isArray(data.categories) && data.categories.length > 0) {
-                            eventCategoriesList = data.categories.map(c => String(c).trim()).filter(Boolean);
-                        }
-                    }
-                    metaDocReady = true;
-                    syncFilterListsAndLabels();
-                    if (activeFilterPopover) {
-                        renderDraftOptions(activeFilterPopover);
-                    }
-                    renderAll();
-                }, (error) => {
-                    console.error('필터 목록 구독 오류:', error);
-                });
-
-                onSnapshot(projectsCol, (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-                    projectsData = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    projectsLoaded = true;
-                    syncFilterListsAndLabels();
-                    if (!document.getElementById('projectManagerModal').classList.contains('hidden')) {
-                        renderProjectManagerList();
-                    }
-                    renderAll();
-                    updateSyncStatus('실시간 동기화', true);
-
-                    if (projectsLoaded && eventsLoaded && projectsData.length === 0 && calendarEventsData.length === 0 && isAdminMode()) {
-                        seedDefaultDataToCloud();
-                    }
-                }, (error) => {
-                    console.error('현장 실시간 구독 오류:', error);
-                    updateSyncStatus('연결 지연', false);
-                });
-
-                onSnapshot(eventsCol, (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-                    calendarEventsData = list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                    eventsLoaded = true;
-                    renderAll();
-                    updateSyncStatus('실시간 동기화', true);
-
-                    if (projectsLoaded && eventsLoaded && projectsData.length === 0 && calendarEventsData.length === 0 && isAdminMode()) {
-                        seedDefaultDataToCloud();
-                    }
-                }, (error) => {
-                    console.error('일정 실시간 구독 오류:', error);
-                    updateSyncStatus('연결 지연', false);
-                });
+                currentUser = auth.currentUser;
+                updateSyncStatus('실시간 동기화', 'connected');
+                subscribeRealtimeCollections();
             } catch (err) {
-                console.error('클라우드 초기화 오류:', err);
-                const { sampleProjects, sampleEvents } = getDefaultSolarposData();
-                projectsData = sampleProjects;
-                calendarEventsData = sampleEvents;
-                syncFilterListsAndLabels();
+                console.error('Firebase 연결 오류:', err);
+                updateSyncStatus('로컬 모드', 'offline');
+                loadLocalFallbackData();
                 renderAll();
-                updateSyncStatus('오프라인 보기', false);
             }
         }
 
-        window.showToast = function(msg, isError = false) {
-            const box = document.getElementById('toastBox');
-            if (!box) return;
-            box.innerHTML = `
-                <div class="px-4 py-2 rounded-full shadow-lg text-xs font-bold whitespace-nowrap ${
-                    isError ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-zinc-800 text-white border border-slate-700'
-                }">${escapeHtml(msg)}</div>
-            `;
-            setTimeout(() => { box.innerHTML = ''; }, 2400);
-        };
+        function subscribeRealtimeCollections() {
+            if (!db || !currentUser) return;
 
-        // ==========================================================
-        // 다중 선택 필터(협력업체 / 일정 구분) - 관리자 추가·삭제 지원
-        // ==========================================================
+            const projectsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects');
+            const eventsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'solarpos_events');
+            const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_meta', 'filter_lists');
+
+            let projectsLoaded = false;
+            let eventsLoaded = false;
+
+            onSnapshot(metaDocRef, (snap) => {
+                metaDocReady = true;
+                if (snap.exists()) {
+                    const data = snap.data() || {};
+                    if (Array.isArray(data.partnerCompanies) && data.partnerCompanies.length > 0) {
+                        partnerCompaniesList = [...data.partnerCompanies];
+                    }
+                    if (Array.isArray(data.eventCategories) && data.eventCategories.length > 0) {
+                        eventCategoriesList = [...data.eventCategories];
+                    }
+                }
+                renderLegendBar();
+                renderCategoryChips(document.getElementById('inputCategory')?.value);
+                renderAllFilterUI();
+                renderAll();
+            }, (err) => {
+                console.error('필터 목록 실시간 구독 오류:', err);
+                metaDocReady = true;
+            });
+
+            onSnapshot(projectsColRef, (snapshot) => {
+                projectsLoaded = true;
+                projectsData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                saveLocalFallbackData();
+                renderAllFilterUI();
+                renderAll();
+                checkInitialSeed(projectsLoaded, eventsLoaded);
+            }, (err) => {
+                console.error('현장 실시간 구독 오류:', err);
+                updateSyncStatus('연결 지연', 'offline');
+            });
+
+            onSnapshot(eventsColRef, (snapshot) => {
+                eventsLoaded = true;
+                calendarEventsData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                updateSyncStatus('실시간 동기화', 'connected');
+                saveLocalFallbackData();
+                renderAll();
+                checkInitialSeed(projectsLoaded, eventsLoaded);
+            }, (err) => {
+                console.error('일정 실시간 구독 오류:', err);
+                updateSyncStatus('연결 지연', 'offline');
+            });
+        }
+
         async function persistFilterListsToCloud() {
-            if (!db || !currentUser || !metaDocReady) return;
+            saveLocalFallbackData();
+            if (!db || !currentUser) return;
             try {
+                updateSyncStatus('저장중', 'syncing');
                 const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_meta', 'filter_lists');
                 await setDoc(metaDocRef, {
-                    teams: partnerCompaniesList,
-                    categories: eventCategoriesList,
+                    partnerCompanies: partnerCompaniesList,
+                    eventCategories: eventCategoriesList,
                     updatedAt: Date.now()
                 }, { merge: true });
+                updateSyncStatus('실시간 동기화', 'connected');
             } catch (err) {
                 console.error('필터 목록 저장 오류:', err);
-                showToast('목록 저장 중 오류가 발생했습니다.', true);
+                updateSyncStatus('연결 지연', 'offline');
             }
         }
 
-        function getAllTeams() {
+        function checkInitialSeed(projectsLoaded, eventsLoaded) {
+            if (!projectsLoaded || !eventsLoaded || !metaDocReady || isSeeded) return;
+            if (projectsData.length === 0 && calendarEventsData.length === 0) {
+                seedDefaultDataToCloud();
+            } else {
+                isSeeded = true;
+            }
+        }
+
+        function getDefaultSolarposData() {
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const sampleProjects = [
+                {
+                    id: 'sp_proj_sample_1',
+                    constructionTeam: '쏠라포스',
+                    name: '대전 유성 300kW 태양광 발전소',
+                    address: '대전광역시 유성구 테크노중앙로 123',
+                    notes: '현장 진입로 폭 양호, 담당자 사전 연락 필수',
+                    createdAt: Date.now() - 20000
+                },
+                {
+                    id: 'sp_proj_sample_2',
+                    constructionTeam: '지투파워',
+                    name: '세종 스마트그린 500kW 지붕형',
+                    address: '세종특별자치시 연서면 와촌로 55',
+                    notes: '고소작업차 진입 동선 확보',
+                    createdAt: Date.now() - 10000
+                }
+            ];
+
+            const sampleEvents = [
+                {
+                    id: 'sp_evt_sample_1',
+                    projectId: 'sp_proj_sample_1',
+                    projectName: '대전 유성 300kW 태양광 발전소',
+                    category: '미팅',
+                    title: '현장 착공 사전 협의',
+                    scheduleType: 'CONFIRMED',
+                    startDate: selectedDateStr,
+                    endDate: selectedDateStr,
+                    tentativeMonth: '',
+                    tentativePeriod: '',
+                    observer: '김태양 소장',
+                    memo: '현장 도면 및 계통연계 일정 확인',
+                    updatedAt: Date.now() - 5000
+                },
+                {
+                    id: 'sp_evt_sample_2',
+                    projectId: 'sp_proj_sample_2',
+                    projectName: '세종 스마트그린 500kW 지붕형',
+                    category: '실측',
+                    title: '지붕 구조 및 모듈 배치 실측',
+                    scheduleType: 'TENTATIVE',
+                    startDate: `${monthKey}-01`,
+                    endDate: `${monthKey}-01`,
+                    tentativeMonth: monthKey,
+                    tentativePeriod: '월중 예정',
+                    observer: '이시공 팀장',
+                    memo: '날짜 확정 후 본 일정으로 전환 예정',
+                    updatedAt: Date.now() - 2000
+                }
+            ];
+
+            return { sampleProjects, sampleEvents };
+        }
+
+        async function seedDefaultDataToCloud() {
+            if (isSeeded || !db || !currentUser) return;
+            isSeeded = true;
+            try {
+                const { sampleProjects, sampleEvents } = getDefaultSolarposData();
+                for (const proj of sampleProjects) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', proj.id), proj);
+                }
+                for (const ev of sampleEvents) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', ev.id), ev);
+                }
+                await persistFilterListsToCloud();
+            } catch (err) {
+                console.error('초기 샘플 데이터 등록 오류:', err);
+                isSeeded = false;
+            }
+        }
+
+        function loadLocalFallbackData() {
+            try {
+                const savedP = localStorage.getItem('solarpos_projects_v1');
+                const savedE = localStorage.getItem('solarpos_events_v1');
+                const savedLists = localStorage.getItem('solarpos_filter_lists_v1');
+
+                if (savedLists) {
+                    const parsedLists = JSON.parse(savedLists);
+                    if (Array.isArray(parsedLists.partnerCompanies) && parsedLists.partnerCompanies.length > 0) {
+                        partnerCompaniesList = [...parsedLists.partnerCompanies];
+                    }
+                    if (Array.isArray(parsedLists.eventCategories) && parsedLists.eventCategories.length > 0) {
+                        eventCategoriesList = [...parsedLists.eventCategories];
+                    }
+                }
+
+                if (savedP && savedE) {
+                    projectsData = JSON.parse(savedP);
+                    calendarEventsData = JSON.parse(savedE);
+                } else {
+                    const { sampleProjects, sampleEvents } = getDefaultSolarposData();
+                    projectsData = sampleProjects;
+                    calendarEventsData = sampleEvents;
+                }
+            } catch (e) {}
+        }
+
+        function saveLocalFallbackData() {
+            try {
+                localStorage.setItem('solarpos_projects_v1', JSON.stringify(projectsData));
+                localStorage.setItem('solarpos_events_v1', JSON.stringify(calendarEventsData));
+                localStorage.setItem('solarpos_filter_lists_v1', JSON.stringify({
+                    partnerCompanies: partnerCompaniesList,
+                    eventCategories: eventCategoriesList
+                }));
+            } catch (e) {}
+        }
+
+        async function saveProjectToCloud(projectObj) {
+            saveLocalFallbackData();
+            if (!db || !currentUser) return;
+            try {
+                updateSyncStatus('저장중', 'syncing');
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', projectObj.id), projectObj);
+                updateSyncStatus('실시간 동기화', 'connected');
+            } catch (err) {
+                console.error('현장 저장 실패:', err);
+                updateSyncStatus('연결 지연', 'offline');
+                showToast('클라우드 현장 저장에 실패했습니다.');
+            }
+        }
+
+        async function deleteProjectFromCloud(projectId) {
+            saveLocalFallbackData();
+            if (!db || !currentUser) return;
+            try {
+                updateSyncStatus('삭제중', 'syncing');
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', projectId));
+                updateSyncStatus('실시간 동기화', 'connected');
+            } catch (err) {
+                console.error('현장 삭제 실패:', err);
+                updateSyncStatus('연결 지연', 'offline');
+            }
+        }
+
+        async function saveEventToCloud(eventObj) {
+            saveLocalFallbackData();
+            if (!db || !currentUser) return;
+            try {
+                updateSyncStatus('저장중', 'syncing');
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', eventObj.id), eventObj);
+                updateSyncStatus('실시간 동기화', 'connected');
+            } catch (err) {
+                console.error('일정 저장 실패:', err);
+                updateSyncStatus('연결 지연', 'offline');
+                showToast('클라우드 일정 저장에 실패했습니다.');
+            }
+        }
+
+        async function deleteEventFromCloud(eventId) {
+            saveLocalFallbackData();
+            if (!db || !currentUser) return;
+            try {
+                updateSyncStatus('삭제중', 'syncing');
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', eventId));
+                updateSyncStatus('실시간 동기화', 'connected');
+            } catch (err) {
+                console.error('일정 삭제 실패:', err);
+                updateSyncStatus('연결 지연', 'offline');
+            }
+        }
+
+        function getAllTeamOptions() {
             const extraTeams = projectsData
                 .map(p => (p.constructionTeam || '').trim())
                 .filter(t => t && !partnerCompaniesList.includes(t));
             return [...partnerCompaniesList, ...new Set(extraTeams)];
         }
 
-        function getAllCategories() {
-            const extraCats = calendarEventsData
-                .map(ev => (ev.category || '').trim())
-                .filter(c => c && !eventCategoriesList.includes(c));
-            return [...eventCategoriesList, ...new Set(extraCats)];
+        function syncFilterSelectionsWithOptions() {
+            const validTeams = new Set(getAllTeamOptions());
+            const validCats = new Set(eventCategoriesList);
+
+            appliedTeams.forEach(t => { if (!validTeams.has(t)) appliedTeams.delete(t); });
+            draftTeams.forEach(t => { if (!validTeams.has(t)) draftTeams.delete(t); });
+            appliedCategories.forEach(c => { if (!validCats.has(c)) appliedCategories.delete(c); });
+            draftCategories.forEach(c => { if (!validCats.has(c)) draftCategories.delete(c); });
         }
 
-        function populateProjectTeamSelect() {
+        function renderAllFilterUI() {
+            syncFilterSelectionsWithOptions();
+            updateFilterButtonLabels();
+            renderProjectTeamSelect();
+            if (activePopover === 'team') {
+                renderPopoverOptions('team');
+            } else if (activePopover === 'category') {
+                renderPopoverOptions('category');
+            }
+        }
+
+        function renderProjectTeamSelect() {
             const selectEl = document.getElementById('newProjTeam');
             if (!selectEl) return;
-            const prevVal = selectEl.value;
-            const teams = getAllTeams();
-            selectEl.innerHTML = teams.map(t => {
-                const selected = prevVal ? (t === prevVal) : (t === '쏠라포스');
-                return `<option value="${escapeHtml(t)}" ${selected ? 'selected' : ''}>${escapeHtml(t)}</option>`;
-            }).join('');
+            const currentVal = selectEl.value;
+            const teams = getAllTeamOptions();
+            selectEl.innerHTML = teams.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+            if (currentVal && teams.includes(currentVal)) {
+                selectEl.value = currentVal;
+            } else if (teams.includes('쏠라포스')) {
+                selectEl.value = '쏠라포스';
+            }
         }
-
-        window.addCustomFilterItem = async function(type) {
-            if (!isAdminMode()) return;
-            const isTeam = type === 'team';
-            const inputEl = document.getElementById(isTeam ? 'newTeamInput' : 'newCategoryInput');
-            if (!inputEl) return;
-
-            const value = inputEl.value.trim();
-            if (!value) {
-                showToast(isTeam ? '추가할 협력업체명을 입력해 주세요.' : '추가할 일정 구분을 입력해 주세요.', true);
-                return;
-            }
-
-            const targetList = isTeam ? partnerCompaniesList : eventCategoriesList;
-            if (targetList.includes(value)) {
-                showToast('이미 목록에 존재하는 항목입니다.', true);
-                return;
-            }
-
-            targetList.push(value);
-            if (isTeam) {
-                draftTeams.add(value);
-            } else {
-                draftCategories.add(value);
-            }
-
-            inputEl.value = '';
-            populateProjectTeamSelect();
-            renderDraftOptions(type);
-            await persistFilterListsToCloud();
-            showToast(`'${value}' 항목이 추가되었습니다.`);
-        };
-
-        window.removeFilterItem = async function(type, value) {
-            if (!isAdminMode()) return;
-            const isTeam = type === 'team';
-            const targetList = isTeam ? partnerCompaniesList : eventCategoriesList;
-
-            if (targetList.length <= 1) {
-                showToast('최소 1개 이상의 항목은 남겨두어야 합니다.', true);
-                return;
-            }
-
-            if (isTeam) {
-                partnerCompaniesList = partnerCompaniesList.filter(item => item !== value);
-                draftTeams.delete(value);
-                appliedTeams.delete(value);
-            } else {
-                eventCategoriesList = eventCategoriesList.filter(item => item !== value);
-                draftCategories.delete(value);
-                appliedCategories.delete(value);
-            }
-
-            populateProjectTeamSelect();
-            updateFilterButtonLabels();
-            renderDraftOptions(type);
-            renderAll();
-            await persistFilterListsToCloud();
-            showToast(`'${value}' 항목이 삭제되었습니다.`);
-        };
 
         function updateFilterButtonLabels() {
             const teamLabel = document.getElementById('teamFilterLabel');
-            const catLabel = document.getElementById('categoryFilterLabel');
+            const categoryLabel = document.getElementById('categoryFilterLabel');
 
             if (teamLabel) {
                 if (appliedTeams.size === 0) {
                     teamLabel.textContent = '전체 협력업체';
                 } else {
-                    const arr = Array.from(appliedTeams);
+                    const arr = [...appliedTeams];
                     teamLabel.textContent = arr.length === 1 ? arr[0] : `${arr[0]} 외 ${arr.length - 1}곳`;
                 }
             }
 
-            if (catLabel) {
+            if (categoryLabel) {
                 if (appliedCategories.size === 0) {
-                    catLabel.textContent = '전체 일정';
+                    categoryLabel.textContent = '전체 일정';
                 } else {
-                    const arr = Array.from(appliedCategories);
-                    catLabel.textContent = arr.length === 1 ? arr[0] : `${arr[0]} 외 ${arr.length - 1}개`;
+                    const arr = [...appliedCategories];
+                    categoryLabel.textContent = arr.length === 1 ? arr[0] : `${arr[0]} 외 ${arr.length - 1}건`;
                 }
             }
         }
 
-        function renderDraftOptions(type) {
-            const admin = isAdminMode();
+        function toggleFilterPopover(type) {
+            const targetPopover = document.getElementById(type === 'team' ? 'teamFilterPopover' : 'categoryFilterPopover');
+            const otherPopover = document.getElementById(type === 'team' ? 'categoryFilterPopover' : 'teamFilterPopover');
+            if (!targetPopover) return;
+
+            if (otherPopover) otherPopover.classList.add('hidden');
+
+            const isOpening = targetPopover.classList.contains('hidden');
+            if (isOpening) {
+                if (type === 'team') {
+                    draftTeams = new Set(appliedTeams);
+                } else {
+                    draftCategories = new Set(appliedCategories);
+                }
+                activePopover = type;
+                renderPopoverOptions(type);
+                targetPopover.classList.remove('hidden');
+            } else {
+                targetPopover.classList.add('hidden');
+                activePopover = null;
+            }
+        }
+
+        function renderPopoverOptions(type) {
+            const isAdmin = accessMode === 'admin';
             if (type === 'team') {
                 const container = document.getElementById('teamFilterOptions');
                 if (!container) return;
-                const teams = getAllTeams();
+                const teams = getAllTeamOptions();
                 container.innerHTML = teams.map(team => {
                     const checked = draftTeams.has(team);
-                    const escapedVal = escapeHtml(team);
-                    const canDelete = admin && partnerCompaniesList.includes(team);
-                    return `
-                        <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs">
-                            <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapedVal}', this.checked)"
-                                    class="w-4 h-4 rounded border-slate-300 text-amber-500 shrink-0">
-                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapedVal}</span>
-                            </label>
-                            ${canDelete ? `
-                                <button type="button" onclick="removeFilterItem('team', '${escapedVal}')" title="삭제"
-                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 shrink-0">
-                                    삭제
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
+                    const canDelete = isAdmin && teams.length > 1;
+                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800">
+                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer" onclick="event.stopPropagation()">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapeAttr(team)}', this.checked)"
+                                class="w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+                            <span class="truncate">${escapeHtml(team)}</span>
+                        </label>
+                        ${canDelete ? `<button type="button" onclick="event.stopPropagation(); removeCustomFilterItem('team', '${escapeAttr(team)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
+                    </div>`;
                 }).join('');
-            } else if (type === 'category') {
+            } else {
                 const container = document.getElementById('categoryFilterOptions');
                 if (!container) return;
-                const dotColorMap = {
-                    '미팅': 'bg-blue-500',
-                    '실측': 'bg-amber-500',
-                    '시공': 'bg-emerald-500',
-                    'AS': 'bg-rose-500',
-                    '기타': 'bg-purple-500'
-                };
-                const categories = getAllCategories();
-                container.innerHTML = categories.map(cat => {
+                container.innerHTML = eventCategoriesList.map(cat => {
                     const checked = draftCategories.has(cat);
-                    const escapedVal = escapeHtml(cat);
-                    const canDelete = admin && eventCategoriesList.includes(cat);
-                    return `
-                        <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs">
-                            <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapedVal}', this.checked)"
-                                    class="w-4 h-4 rounded border-slate-300 text-amber-500 shrink-0">
-                                <span class="w-2 h-2 rounded-full ${dotColorMap[cat] || 'bg-purple-500'} shrink-0"></span>
-                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapedVal}</span>
-                            </label>
-                            ${canDelete ? `
-                                <button type="button" onclick="removeFilterItem('category', '${escapedVal}')" title="삭제"
-                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 shrink-0">
-                                    삭제
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
+                    const canDelete = isAdmin && eventCategoriesList.length > 1;
+                    return `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800">
+                        <label class="flex items-center gap-2 flex-1 min-w-0 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer" onclick="event.stopPropagation()">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapeAttr(cat)}', this.checked)"
+                                class="w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+                            <span class="inline-flex items-center gap-1.5 truncate">
+                                <span class="w-2 h-2 rounded-full ${getCategoryDotClass(cat)} shrink-0"></span>
+                                <span class="truncate">${escapeHtml(cat)}</span>
+                            </span>
+                        </label>
+                        ${canDelete ? `<button type="button" onclick="event.stopPropagation(); removeCustomFilterItem('category', '${escapeAttr(cat)}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-rose-600 dark:text-rose-400 shrink-0" title="삭제">삭제</button>` : ''}
+                    </div>`;
                 }).join('');
             }
         }
 
-        // 체크박스 클릭 시 팝오버를 닫지 않고 초안(draft) 상태만 갱신
-        window.onDraftCheckboxChange = function(type, value, isChecked) {
+        async function addCustomFilterItem(type) {
+            if (accessMode !== 'admin') {
+                showToast('관리자 모드에서만 목록을 추가할 수 있습니다.');
+                return;
+            }
+            const inputEl = document.getElementById(type === 'team' ? 'newTeamInput' : 'newCategoryInput');
+            if (!inputEl) return;
+            const newName = inputEl.value.trim();
+            if (!newName) {
+                showToast(type === 'team' ? '추가할 협력업체명을 입력해 주세요.' : '추가할 일정 구분명을 입력해 주세요.');
+                return;
+            }
+
+            if (type === 'team') {
+                if (!partnerCompaniesList.includes(newName)) {
+                    partnerCompaniesList.push(newName);
+                }
+                draftTeams.add(newName);
+                inputEl.value = '';
+                renderPopoverOptions('team');
+                renderProjectTeamSelect();
+                await persistFilterListsToCloud();
+                showToast(`'${newName}' 협력업체가 추가되었습니다.`);
+            } else {
+                if (!eventCategoriesList.includes(newName)) {
+                    eventCategoriesList.push(newName);
+                }
+                draftCategories.add(newName);
+                inputEl.value = '';
+                renderPopoverOptions('category');
+                renderLegendBar();
+                renderCategoryChips(document.getElementById('inputCategory')?.value);
+                await persistFilterListsToCloud();
+                showToast(`'${newName}' 일정 구분이 추가되었습니다.`);
+            }
+        }
+
+        async function removeCustomFilterItem(type, targetName) {
+            if (accessMode !== 'admin') {
+                showToast('관리자 모드에서만 목록을 삭제할 수 있습니다.');
+                return;
+            }
+            if (type === 'team') {
+                if (getAllTeamOptions().length <= 1) {
+                    showToast('최소 1개 이상의 협력업체가 필요합니다.');
+                    return;
+                }
+                partnerCompaniesList = partnerCompaniesList.filter(item => item !== targetName);
+                draftTeams.delete(targetName);
+                appliedTeams.delete(targetName);
+                renderPopoverOptions('team');
+                renderProjectTeamSelect();
+                updateFilterButtonLabels();
+                renderAll();
+                await persistFilterListsToCloud();
+                showToast(`'${targetName}' 협력업체가 삭제되었습니다.`);
+            } else {
+                if (eventCategoriesList.length <= 1) {
+                    showToast('최소 1개 이상의 일정 구분이 필요합니다.');
+                    return;
+                }
+                eventCategoriesList = eventCategoriesList.filter(item => item !== targetName);
+                draftCategories.delete(targetName);
+                appliedCategories.delete(targetName);
+                renderPopoverOptions('category');
+                renderLegendBar();
+                renderCategoryChips(document.getElementById('inputCategory')?.value);
+                updateFilterButtonLabels();
+                renderAll();
+                await persistFilterListsToCloud();
+                showToast(`'${targetName}' 일정 구분이 삭제되었습니다.`);
+            }
+        }
+
+        function onDraftCheckboxChange(type, value, isChecked) {
             const targetSet = type === 'team' ? draftTeams : draftCategories;
             if (isChecked) {
                 targetSet.add(value);
             } else {
                 targetSet.delete(value);
             }
-        };
+        }
 
-        // 팝오버 열기/닫기 (다른 팝오버가 열려있으면 초안 버리고 닫기)
-        window.toggleFilterPopover = function(type) {
-            const teamPop = document.getElementById('teamFilterPopover');
-            const catPop = document.getElementById('categoryFilterPopover');
-
-            if (activeFilterPopover === type) {
-                teamPop?.classList.add('hidden');
-                catPop?.classList.add('hidden');
-                activeFilterPopover = null;
-                return;
-            }
-
-            teamPop?.classList.add('hidden');
-            catPop?.classList.add('hidden');
-
-            if (type === 'team') {
-                draftTeams = new Set(appliedTeams);
-                renderDraftOptions('team');
-                teamPop?.classList.remove('hidden');
-                activeFilterPopover = 'team';
-            } else if (type === 'category') {
-                draftCategories = new Set(appliedCategories);
-                renderDraftOptions('category');
-                catPop?.classList.remove('hidden');
-                activeFilterPopover = 'category';
-            }
-        };
-
-        // 팝오버 내 '전체 초기화' (초안만 비우고 목록 유지)
-        window.resetDraftFilter = function(type) {
+        function resetDraftFilter(type) {
             if (type === 'team') {
                 draftTeams.clear();
-                renderDraftOptions('team');
             } else {
                 draftCategories.clear();
-                renderDraftOptions('category');
             }
-        };
+            renderPopoverOptions(type);
+        }
 
-        // 팝오버 내 '취소' (초안 폐기 후 닫기)
-        window.cancelFilterPopover = function(type) {
-            if (type === 'team') {
-                document.getElementById('teamFilterPopover')?.classList.add('hidden');
-            } else {
-                document.getElementById('categoryFilterPopover')?.classList.add('hidden');
-            }
-            if (activeFilterPopover === type) activeFilterPopover = null;
-        };
+        function cancelFilterPopover(type) {
+            const popover = document.getElementById(type === 'team' ? 'teamFilterPopover' : 'categoryFilterPopover');
+            if (popover) popover.classList.add('hidden');
+            activePopover = null;
+        }
 
-        // 팝오버 내 '확인' (초안을 실제 필터에 확정 반영하고 달력·일정 목록 재렌더링)
-        window.confirmFilterPopover = function(type) {
+        function confirmFilterPopover(type) {
             if (type === 'team') {
                 appliedTeams = new Set(draftTeams);
-                document.getElementById('teamFilterPopover')?.classList.add('hidden');
             } else {
                 appliedCategories = new Set(draftCategories);
-                document.getElementById('categoryFilterPopover')?.classList.add('hidden');
             }
-            if (activeFilterPopover === type) activeFilterPopover = null;
             updateFilterButtonLabels();
+            cancelFilterPopover(type);
             renderAll();
-        };
-
-        function syncFilterListsAndLabels() {
-            const validTeams = new Set(getAllTeams());
-            Array.from(appliedTeams).forEach(t => {
-                if (!validTeams.has(t)) appliedTeams.delete(t);
-            });
-            const validCats = new Set(getAllCategories());
-            Array.from(appliedCategories).forEach(c => {
-                if (!validCats.has(c)) appliedCategories.delete(c);
-            });
-            populateProjectTeamSelect();
-            updateFilterButtonLabels();
         }
 
-        // 월 이동
-        window.changeMonth = function(delta) {
-            viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
-            renderAll();
-        };
-
-        // 테마 전환
-        let isDarkTheme = false;
-        function applyTheme(isDark) {
-            isDarkTheme = isDark;
-            document.documentElement.classList.toggle('dark', isDark);
-            document.getElementById('iconMoon')?.classList.toggle('hidden', isDark);
-            document.getElementById('iconSun')?.classList.toggle('hidden', !isDark);
-        }
-
-        window.toggleTheme = function() {
-            applyTheme(!isDarkTheme);
-        };
-
-        // 달력 영역 좌우 스와이프
-        function initCalendarSwipe() {
-            const grid = document.getElementById('calendarGrid');
-            if (!grid) return;
-
-            let touchStartX = 0;
-            let touchStartY = 0;
-
-            grid.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 1) return;
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-            }, { passive: true });
-
-            grid.addEventListener('touchend', (e) => {
-                if (!touchStartX || e.changedTouches.length !== 1) return;
-                const diffX = e.changedTouches[0].clientX - touchStartX;
-                const diffY = e.changedTouches[0].clientY - touchStartY;
-                touchStartX = 0;
-                touchStartY = 0;
-
-                if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
-                    if (diffX < 0) {
-                        changeMonth(1);
-                    } else {
-                        changeMonth(-1);
-                    }
-                }
-            }, { passive: true });
-        }
-
-        window.goToday = function() {
-            const now = new Date();
-            viewDate = new Date(now.getFullYear(), now.getMonth(), 1);
-            window.selectedDateStr = formatDateISO(now);
-            renderAll();
-        };
-
-        window.selectDate = function(dateStr) {
-            window.selectedDateStr = dateStr;
-            renderAll();
-        };
-
-        // 확정된 다중 선택 필터로 일치하는 프로젝트 ID 집합 반환
-        function getAllowedProjectIds() {
-            if (appliedTeams.size === 0) return null;
-            const set = new Set();
-            projectsData.forEach(p => {
-                if (appliedTeams.has((p.constructionTeam || '').trim())) {
-                    set.add(p.id);
-                }
-            });
-            return set;
-        }
-
-        function isEventMatchedByFilters(ev, allowedProjectIds) {
-            if (appliedCategories.size > 0 && !appliedCategories.has(ev.category || '')) {
-                return false;
+        document.addEventListener('click', (e) => {
+            if (!activePopover) return;
+            const filterSection = document.getElementById('multiFilterSection');
+            if (filterSection && !filterSection.contains(e.target)) {
+                cancelFilterPopover(activePopover);
             }
-            if (allowedProjectIds !== null) {
-                if (!ev.projectId || !allowedProjectIds.has(ev.projectId)) {
-                    return false;
-                }
-            }
-            return true;
+        });
+
+        function getProjectTeam(ev) {
+            const proj = projectsData.find(p => p.id === ev.projectId);
+            if (proj && proj.constructionTeam) return proj.constructionTeam;
+            return '쏠라포스';
         }
 
-        // 전체 UI 렌더링
+        function getFilteredEvents() {
+            return calendarEventsData.filter(ev => {
+                const team = getProjectTeam(ev);
+                const teamMatch = appliedTeams.size === 0 || appliedTeams.has(team);
+                const catMatch = appliedCategories.size === 0 || appliedCategories.has(ev.category);
+                return teamMatch && catMatch;
+            });
+        }
+
         function renderAll() {
-            const year = viewDate.getFullYear();
-            const month = viewDate.getMonth();
-            const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+            renderCalendar();
+            renderSelectedDatePanel();
+            renderTentativePanel();
+            updateBottomBarLabel();
+        }
 
-            const monthTitleEl = document.getElementById('monthTitle');
-            const tentativeTitleEl = document.getElementById('tentativeTitle');
-            if (monthTitleEl) monthTitleEl.textContent = `${year}년 ${month + 1}월`;
-            if (tentativeTitleEl) tentativeTitleEl.textContent = `${month + 1}월 예정 일정 (날짜 미정)`;
+        function renderCalendar() {
+            const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+            document.getElementById('monthTitle').textContent = `${currentYear}년 ${monthNames[currentMonth]}`;
 
-            const allowedProjectIds = getAllowedProjectIds();
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const startWeekday = firstDay.getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const prevMonthLastDay = new Date(currentYear, currentMonth, 0).getDate();
             const todayStr = formatDateISO(new Date());
 
-            const eventDotColorMap = {
-                '미팅': 'bg-blue-500',
-                '실측': 'bg-amber-500',
-                '시공': 'bg-emerald-500',
-                'AS': 'bg-rose-500',
-                '기타': 'bg-purple-500'
-            };
+            const filteredEvents = getFilteredEvents().filter(ev => ev.scheduleType !== 'TENTATIVE');
 
-            const grid = document.getElementById('calendarGrid');
-            if (!grid) return;
-
-            let cellsHtml = '';
-            for (let i = 0; i < totalCells; i++) {
-                const dayNum = i - firstDay + 1;
-                if (dayNum < 1 || dayNum > daysInMonth) {
-                    cellsHtml += `<div class="cal-cell bg-slate-50 dark:bg-zinc-950"></div>`;
-                    continue;
-                }
-
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-                const dayOfWeek = i % 7;
-                const isToday = dateStr === todayStr;
-                const isSelected = dateStr === window.selectedDateStr;
-
-                let dayTextClass = 'text-slate-800 dark:text-zinc-200';
-                if (dayOfWeek === 0) dayTextClass = 'text-rose-500';
-                else if (dayOfWeek === 6) dayTextClass = 'text-blue-500';
-
-                const dotClasses = [];
-                calendarEventsData.forEach(ev => {
-                    if (!isEventMatchedByFilters(ev, allowedProjectIds)) return;
-                    const s = ev.startDate || ev.date || '';
-                    const e = ev.endDate || s;
-                    if (s && dateStr >= s && dateStr <= e) {
-                        if (ev.scheduleType === 'TENTATIVE') {
-                            dotClasses.push('bg-slate-900 dark:bg-zinc-100');
-                        } else {
-                            dotClasses.push(eventDotColorMap[ev.category] || 'bg-purple-500');
-                        }
-                    }
-                });
-
-                const maxDots = 6;
-                const visibleDots = dotClasses.slice(0, maxDots);
-                const extraCount = dotClasses.length - maxDots;
-
-                const dotRows = [];
-                for (let r = 0; r < visibleDots.length; r += 3) {
-                    dotRows.push(visibleDots.slice(r, r + 3));
-                }
-
-                const dotsHtml = dotClasses.length > 0
-                    ? `<div class="flex flex-col items-start gap-1 mt-1 w-full">
-                        ${dotRows.map((row, rowIdx) => `
-                            <div class="flex items-center justify-start gap-0.5">
-                                ${row.map(cls => `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${cls}"></span>`).join('')}
-                                ${rowIdx === dotRows.length - 1 && extraCount > 0 ? `<span class="text-[9px] leading-none font-bold text-slate-600 dark:text-zinc-300">+${extraCount}</span>` : ''}
-                            </div>
-                        `).join('')}
-                    </div>`
-                    : ``;
-
-                cellsHtml += `
-                    <button type="button" onclick="selectDate('${dateStr}')" class="cal-cell ${isSelected ? 'selected' : ''}">
-                        <div class="w-full flex items-center justify-start">
-                            <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-semibold ${
-                                isToday ? 'bg-amber-500 text-white font-bold' : dayTextClass
-                            }">${dayNum}</span>
-                        </div>
-                        ${dotsHtml}
-                    </button>
-                `;
+            const cells = [];
+            for (let i = startWeekday - 1; i >= 0; i--) {
+                const d = prevMonthLastDay - i;
+                const prevM = currentMonth === 0 ? 11 : currentMonth - 1;
+                const prevY = currentMonth === 0 ? currentYear - 1 : currentYear;
+                cells.push({ year: prevY, month: prevM, day: d, isCurrentMonth: false });
             }
-            grid.innerHTML = cellsHtml;
+            for (let d = 1; d <= daysInMonth; d++) {
+                cells.push({ year: currentYear, month: currentMonth, day: d, isCurrentMonth: true });
+            }
+            const remaining = (7 - (cells.length % 7)) % 7;
+            for (let d = 1; d <= remaining; d++) {
+                const nextM = currentMonth === 11 ? 0 : currentMonth + 1;
+                const nextY = currentMonth === 11 ? currentYear + 1 : currentYear;
+                cells.push({ year: nextY, month: nextM, day: d, isCurrentMonth: false });
+            }
 
-            renderSelectedDateSection(allowedProjectIds);
-            renderTentativeSection(monthKey, allowedProjectIds);
+            cells.forEach((cell, idx) => {
+                const dateStr = `${cell.year}-${String(cell.month + 1).padStart(2, '0')}-${String(cell.day).padStart(2, '0')}`;
+                const dayOfWeek = idx % 7;
+                const isSelected = dateStr === selectedDateStr;
+                const isToday = dateStr === todayStr;
+
+                const dayEvents = filteredEvents.filter(ev => dateStr >= ev.startDate && dateStr <= ev.endDate);
+
+                const cellDiv = document.createElement('div');
+                cellDiv.className = `cal-cell cursor-pointer border-slate-200 dark:border-zinc-800 ${isSelected ? 'selected' : ''} ${!cell.isCurrentMonth ? 'bg-slate-50/70 dark:bg-zinc-950/50 opacity-60' : 'bg-white dark:bg-zinc-900'}`;
+                cellDiv.onclick = () => selectDate(dateStr);
+
+                let numColor = 'text-slate-800 dark:text-zinc-200';
+                if (dayOfWeek === 0) numColor = 'text-rose-600 dark:text-rose-400';
+                else if (dayOfWeek === 6) numColor = 'text-blue-600 dark:text-sky-400';
+
+                const numBadge = isToday
+                    ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold">${cell.day}</span>`
+                    : `<span class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold ${numColor}">${cell.day}</span>`;
+
+                const previewItems = dayEvents.slice(0, 2).map(ev => {
+                    const dotClass = getCategoryDotClass(ev.category);
+                    const labelText = ev.projectName || ev.title || ev.category;
+                    return `<div class="flex items-center gap-1 px-1 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[10px] font-semibold text-slate-700 dark:text-zinc-200 truncate leading-none">
+                        <span class="w-1.5 h-1.5 rounded-full ${dotClass} shrink-0"></span>
+                        <span class="truncate">${escapeHtml(labelText)}</span>
+                    </div>`;
+                }).join('');
+
+                const extraBadge = dayEvents.length > 2
+                    ? `<span class="text-[9px] font-bold text-amber-600 dark:text-amber-400 px-1">+${dayEvents.length - 2}건</span>`
+                    : '';
+
+                cellDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-0.5">
+                        ${numBadge}
+                        ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400 dark:text-zinc-500">${dayEvents.length}</span>` : ''}
+                    </div>
+                    <div class="space-y-0.5 overflow-hidden">
+                        ${previewItems}
+                        ${extraBadge}
+                    </div>
+                `;
+                grid.appendChild(cellDiv);
+            });
         }
 
-        function renderSelectedDateSection(allowedProjectIds) {
-            const dateStr = window.selectedDateStr;
-            const [y, m, d] = dateStr.split('-').map(Number);
+        function renderSelectedDatePanel() {
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
             const dateObj = new Date(y, m - 1, d);
             const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
-            const label = `${y}년 ${m}월 ${d}일 (${weekNames[dateObj.getDay()]})`;
-
-            const titleEl = document.getElementById('selectedDateTitle');
-            if (titleEl) titleEl.textContent = label;
-
-            const bottomLabelEl = document.getElementById('bottomActionLabel');
-            if (bottomLabelEl) bottomLabelEl.textContent = `${m}/${d}(${weekNames[dateObj.getDay()]}) 일정 등록`;
+            document.getElementById('selectedDateTitle').textContent = `${y}년 ${m}월 ${d}일 (${weekNames[dateObj.getDay()]})`;
 
             const listEl = document.getElementById('selectedDateList');
-            if (!listEl) return;
+            const dayEvents = getFilteredEvents().filter(ev => ev.scheduleType !== 'TENTATIVE' && selectedDateStr >= ev.startDate && selectedDateStr <= ev.endDate);
 
-            const items = [];
-            const admin = isAdminMode();
-
-            calendarEventsData.forEach(ev => {
-                if (!isEventMatchedByFilters(ev, allowedProjectIds)) return;
-                const s = ev.startDate || ev.date || '';
-                const e = ev.endDate || s;
-                if (s && dateStr >= s && dateStr <= e) {
-                    const periodText = s !== e ? `${s} ~ ${e}` : s;
-                    const isTentative = ev.scheduleType === 'TENTATIVE';
-                    const catColor = {
-                        '미팅': 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-                        '실측': 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-                        '시공': 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-                        'AS': 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800',
-                        '기타': 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800'
-                    }[ev.category || '기타'] || 'bg-purple-50 text-purple-700 border-purple-200';
-
-                    const clickHandler = admin
-                        ? `openEventSheet('${escapeHtml(ev.id)}')`
-                        : `openViewDetailModal('${escapeHtml(ev.id)}')`;
-
-                    items.push(`
-                        <div onclick="${clickHandler}"
-                            class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${catColor}">${escapeHtml(ev.category || '일정')}</span>
-                                    ${isTentative ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900">예정</span>' : ''}
-                                </div>
-                                <span class="text-[11px] text-slate-400 dark:text-zinc-400">${escapeHtml(periodText)}</span>
-                            </div>
-                            <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName || '-')}</p>
-                            ${ev.title ? `<p class="text-xs font-medium text-slate-700 dark:text-zinc-300">${escapeHtml(ev.title)}</p>` : ''}
-                            ${ev.observer ? `<div class="pt-1 text-[11px] text-slate-500 dark:text-zinc-400"><span>입회자: ${escapeHtml(ev.observer)}</span></div>` : ''}
-                            ${ev.memo ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 whitespace-pre-wrap pt-1 border-t border-slate-200 dark:border-zinc-700">${escapeHtml(ev.memo)}</p>` : ''}
-                        </div>
-                    `);
-                }
-            });
-
-            if (items.length === 0) {
-                listEl.innerHTML = admin
-                    ? `<p class="py-6 text-center text-xs text-slate-400 dark:text-zinc-500">등록된 일정이 없습니다. 하단 <strong>일정 등록</strong> 버튼을 눌러 추가하세요.</p>`
-                    : `<p class="py-6 text-center text-xs text-slate-400 dark:text-zinc-500">선택한 날짜에 등록된 현장 일정이 없습니다.</p>`;
-            } else {
-                listEl.innerHTML = items.join('');
+            if (dayEvents.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 dark:text-zinc-500">
+                    등록된 일정이 없습니다.${accessMode === 'admin' ? ' 하단 <strong>일정 등록</strong> 버튼을 눌러 추가하세요.' : ''}
+                </div>`;
+                return;
             }
+
+            listEl.innerHTML = dayEvents.map(ev => renderEventCardHTML(ev)).join('');
         }
 
-        function renderTentativeSection(monthKey, allowedProjectIds) {
+        function renderTentativePanel() {
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            document.getElementById('tentativeTitle').textContent = `${currentMonth + 1}월 예정 일정 (날짜 미정)`;
+
+            const tentativeEvents = getFilteredEvents().filter(ev => {
+                if (ev.scheduleType !== 'TENTATIVE') return false;
+                if (ev.tentativeMonth) return ev.tentativeMonth === monthKey;
+                return ev.startDate && ev.startDate.startsWith(monthKey);
+            });
+
+            document.getElementById('tentativeCount').textContent = `${tentativeEvents.length}건`;
             const listEl = document.getElementById('tentativeList');
-            const countEl = document.getElementById('tentativeCount');
-            if (!listEl || !countEl) return;
 
-            const periodOrder = { '초 예정': 1, '중순 예정': 2, '하순 예정': 3, '월중 예정': 4 };
-            const admin = isAdminMode();
-
-            const list = calendarEventsData
-                .filter(ev => {
-                    if (ev.scheduleType !== 'TENTATIVE') return false;
-                    if ((ev.tentativeMonth || '') !== monthKey) return false;
-                    if (allowedProjectIds !== null && (!ev.projectId || !allowedProjectIds.has(ev.projectId))) return false;
-                    if (appliedCategories.size > 0 && !appliedCategories.has(ev.category || '')) return false;
-                    return true;
-                })
-                .sort((a, b) => (periodOrder[a.tentativePeriod] || 9) - (periodOrder[b.tentativePeriod] || 9));
-
-            countEl.textContent = `${list.length}건`;
-
-            if (list.length === 0) {
-                listEl.innerHTML = `<p class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">이번 달 예정 일정이 없습니다.</p>`;
+            if (tentativeEvents.length === 0) {
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">이번 달 날짜 미정 예정 일정이 없습니다.</div>`;
                 return;
             }
 
-            listEl.innerHTML = list.map(ev => {
-                const clickHandler = admin
-                    ? `openEventSheet('${escapeHtml(ev.id)}')`
-                    : `openViewDetailModal('${escapeHtml(ev.id)}')`;
-                const actionHint = admin ? '수정 ›' : '상세 ›';
-
-                return `
-                    <div onclick="${clickHandler}"
-                        class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 mb-0.5">
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900">
-                                    예정
-                                </span>
-                                <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">${escapeHtml(ev.category || '기타')}</span>
-                            </div>
-                            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(ev.projectName || '-')}</p>
-                            ${ev.title ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(ev.title)}</p>` : ''}
-                        </div>
-                        <span class="text-xs text-slate-400 shrink-0">${actionHint}</span>
-                    </div>
-                `;
-            }).join('');
+            listEl.innerHTML = tentativeEvents.map(ev => renderEventCardHTML(ev)).join('');
         }
 
-        // 보기 전용 상세 조회 모달
-        window.openViewDetailModal = function(eventId) {
-            const ev = calendarEventsData.find(item => item.id === eventId);
-            if (!ev) return;
+        function renderEventCardHTML(ev) {
             const proj = projectsData.find(p => p.id === ev.projectId);
-            const periodText = (ev.startDate && ev.endDate && ev.startDate !== ev.endDate)
-                ? `${ev.startDate} ~ ${ev.endDate}`
-                : (ev.startDate || ev.tentativeMonth || '-');
+            const teamName = proj?.constructionTeam || '쏠라포스';
+            const addressText = proj?.address || '';
+            const periodText = ev.scheduleType === 'TENTATIVE'
+                ? (ev.tentativePeriod || '날짜 미정')
+                : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`);
+            const isAdmin = accessMode === 'admin';
+            const clickAttr = isAdmin ? `onclick="openEventSheet('${ev.id}')"` : `onclick="openViewDetailModal('${ev.id}')"`;
 
-            const contentEl = document.getElementById('viewDetailContent');
-            contentEl.innerHTML = `
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500 text-white">${escapeHtml(ev.category || '일정')}</span>
-                        <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">${ev.scheduleType === 'TENTATIVE' ? '예정 일정' : '확정 일정'}</span>
+            return `<div ${clickAttr} class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 hover:border-amber-400 transition cursor-pointer space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 truncate">${escapeHtml(teamName)}</span>
                     </div>
-                    <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName || '-')}</p>
-                    ${proj && proj.constructionTeam ? `<p class="text-xs text-slate-600 dark:text-zinc-300"><strong>협력업체:</strong> ${escapeHtml(proj.constructionTeam)}</p>` : ''}
-                    ${proj && proj.address ? `<p class="text-xs text-slate-600 dark:text-zinc-300"><strong>현장주소:</strong> ${escapeHtml(proj.address)}</p>` : ''}
-                    <p class="text-xs text-slate-600 dark:text-zinc-300"><strong>일정일자:</strong> ${escapeHtml(periodText)}</p>
-                    ${ev.title ? `<p class="text-xs text-slate-600 dark:text-zinc-300"><strong>세부내용:</strong> ${escapeHtml(ev.title)}</p>` : ''}
-                    ${ev.observer ? `<p class="text-xs text-slate-600 dark:text-zinc-300"><strong>입회자/담당자:</strong> ${escapeHtml(ev.observer)}</p>` : ''}
-                    ${ev.memo ? `<div class="pt-2 border-t border-slate-200 dark:border-zinc-700"><p class="text-xs font-bold text-slate-700 dark:text-zinc-200 mb-1">현장 메모 / 특이사항</p><p class="text-xs text-slate-600 dark:text-zinc-300 whitespace-pre-wrap">${escapeHtml(ev.memo)}</p></div>` : ''}
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">${escapeHtml(periodText)}</span>
                 </div>
-            `;
-            document.getElementById('viewDetailModal').classList.remove('hidden');
-        };
+                <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(ev.projectName)}</div>
+                ${ev.title ? `<div class="text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">${escapeHtml(ev.title)}</div>` : ''}
+                ${(ev.observer || addressText) ? `<div class="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between gap-2 pt-0.5">
+                    <span class="truncate">${escapeHtml(addressText)}</span>
+                    <span class="shrink-0 font-semibold">${escapeHtml(ev.observer || '')}</span>
+                </div>` : ''}
+            </div>`;
+        }
 
-        window.closeViewDetailModal = function() {
-            document.getElementById('viewDetailModal').classList.add('hidden');
-        };
-
-        // 바텀시트 1: 일정 등록/수정 제어
-        window.selectCategoryChip = function(cat) {
-            document.getElementById('inputCategory').value = cat;
-            document.querySelectorAll('.cat-chip').forEach(btn => {
-                const active = btn.getAttribute('data-cat') === cat;
-                btn.className = active
-                    ? 'cat-chip py-2 rounded-xl border text-xs font-bold bg-amber-500 text-white border-amber-500'
-                    : 'cat-chip py-2 rounded-xl border text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700';
-            });
-        };
-
-        window.setScheduleType = function(type) {
-            document.getElementById('inputScheduleType').value = type;
-            const cBtn = document.getElementById('btnTypeConfirmed');
-            const tBtn = document.getElementById('btnTypeTentative');
-
-            if (type === 'TENTATIVE') {
-                cBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
-                tBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm';
-            } else {
-                cBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
-                tBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+        function selectDate(dateStr) {
+            selectedDateStr = dateStr;
+            const [y, m] = dateStr.split('-').map(Number);
+            if (y !== currentYear || (m - 1) !== currentMonth) {
+                currentYear = y;
+                currentMonth = m - 1;
             }
-        };
+            renderAll();
+        }
 
-        window.syncEndDate = function() {
-            const s = document.getElementById('inputStartDate').value;
-            const e = document.getElementById('inputEndDate');
-            if (s && (!e.value || e.value < s)) {
-                e.value = s;
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
             }
-        };
+            const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const curDay = Math.min(Number(selectedDateStr.split('-')[2] || 1), maxDay);
+            selectedDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(curDay).padStart(2, '0')}`;
+            renderAll();
+        }
 
-        window.onProjectSearchInput = function(kw) {
-            document.getElementById('inputProjectId').value = '';
-            renderProjectDropdown(kw, false);
-        };
+        function goToday() {
+            const t = new Date();
+            currentYear = t.getFullYear();
+            currentMonth = t.getMonth();
+            selectedDateStr = formatDateISO(t);
+            renderAll();
+        }
 
-        window.renderProjectDropdown = function(kw = '', showAllWhenEmpty = false) {
-            const box = document.getElementById('projectDropdown');
-            const q = kw.trim().toLowerCase();
-            if (!q && !showAllWhenEmpty) {
-                box.innerHTML = '';
-                box.classList.add('hidden');
-                return;
-            }
-            const matches = projectsData.filter(p => {
-                if (!q) return true;
-                const hay = `${p.name || ''} ${p.constructionTeam || ''} ${p.address || ''} ${p.notes || ''} ${p.client || ''}`.toLowerCase();
-                return hay.includes(q);
-            });
+        function updateBottomBarLabel() {
+            const label = document.getElementById('bottomActionLabel');
+            if (!label || !selectedDateStr) return;
+            const [, m, d] = selectedDateStr.split('-').map(Number);
+            const dateObj = new Date(Number(selectedDateStr.split('-')[0]), m - 1, d);
+            const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
+            label.textContent = `${m}/${d}(${weekNames[dateObj.getDay()]}) 일정 등록`;
+        }
 
-            if (matches.length === 0) {
-                box.innerHTML = `<div class="p-3 text-xs text-slate-400">일치하는 등록 현장이 없습니다. 입력하신 현장명으로 바로 등록됩니다.</div>`;
-            } else {
-                box.innerHTML = matches.map(p => `
-                    <button type="button" onclick="chooseProject('${escapeHtml(p.id)}')"
-                        class="w-full text-left px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-700 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">${escapeHtml(p.name)}</p>
-                            ${p.address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">${escapeHtml(p.address)}</p>` : ''}
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-400 shrink-0">${escapeHtml(p.constructionTeam || '')}</span>
-                    </button>
-                `).join('');
-            }
-            box.classList.remove('hidden');
-        };
-
-        window.chooseProject = function(projectId) {
-            const proj = projectsData.find(p => p.id === projectId);
-            if (!proj) return;
-            document.getElementById('inputProjectId').value = proj.id;
-            document.getElementById('inputProjectSearch').value = proj.name;
-            const memoEl = document.getElementById('inputMemo');
-            if (memoEl && !memoEl.value.trim()) {
-                const autoParts = [];
-                if (proj.address) autoParts.push(`[주소] ${proj.address}`);
-                if (proj.notes) autoParts.push(`[특이사항] ${proj.notes}`);
-                if (autoParts.length > 0) memoEl.value = autoParts.join('\n');
-            }
-            document.getElementById('projectDropdown').classList.add('hidden');
-        };
-
-        window.openEventSheet = function(eventId = null, defaultDate = null, defaultType = 'CONFIRMED') {
-            if (!isAdminMode()) {
+        function openEventSheet(eventId = null, prefillDate = null, defaultType = 'CONFIRMED') {
+            if (accessMode !== 'admin') {
                 if (eventId) openViewDetailModal(eventId);
+                else showToast('보기 전용 모드에서는 일정을 등록할 수 없습니다.');
                 return;
             }
+
             const modal = document.getElementById('eventSheetModal');
             const deleteBtn = document.getElementById('btnDeleteEvent');
-            const titleEl = document.getElementById('sheetTitle');
-
-            document.getElementById('projectDropdown').classList.add('hidden');
-            document.getElementById('editEventId').value = eventId || '';
-            document.getElementById('inputProjectId').value = '';
-            document.getElementById('inputProjectSearch').value = '';
-            document.getElementById('inputTitle').value = '';
-            document.getElementById('inputMemo').value = '';
-            document.getElementById('inputObserver').value = '';
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
 
             if (eventId) {
                 const ev = calendarEventsData.find(item => item.id === eventId);
-                if (ev) {
-                    titleEl.textContent = '쏠라포스 현장 일정 수정';
-                    deleteBtn.classList.remove('hidden');
-                    document.getElementById('inputProjectId').value = ev.projectId || '';
-                    document.getElementById('inputProjectSearch').value = ev.projectName || '';
-                    selectCategoryChip(ev.category || '미팅');
-                    document.getElementById('inputTitle').value = ev.title || '';
-                    document.getElementById('inputObserver').value = ev.observer || '';
-                    document.getElementById('inputMemo').value = ev.memo || '';
-
-                    setScheduleType(ev.scheduleType === 'TENTATIVE' ? 'TENTATIVE' : 'CONFIRMED');
-                    const fallbackDate = ev.tentativeMonth ? `${ev.tentativeMonth}-01` : window.selectedDateStr;
-                    document.getElementById('inputStartDate').value = ev.startDate || ev.date || fallbackDate;
-                    document.getElementById('inputEndDate').value = ev.endDate || ev.startDate || fallbackDate;
-                }
+                if (!ev) return;
+                document.getElementById('sheetTitle').textContent = '현장 일정 수정';
+                document.getElementById('editEventId').value = ev.id;
+                document.getElementById('inputProjectId').value = ev.projectId || '';
+                document.getElementById('inputProjectSearch').value = ev.projectName || '';
+                renderCategoryChips(ev.category || eventCategoriesList[0] || '미팅');
+                setScheduleType(ev.scheduleType || 'CONFIRMED');
+                document.getElementById('inputStartDate').value = ev.startDate || selectedDateStr;
+                document.getElementById('inputEndDate').value = ev.endDate || ev.startDate || selectedDateStr;
+                document.getElementById('inputTitle').value = ev.title || '';
+                document.getElementById('inputObserver').value = ev.observer || '';
+                document.getElementById('inputMemo').value = ev.memo || '';
+                deleteBtn.classList.remove('hidden');
             } else {
-                titleEl.textContent = '새 쏠라포스 현장 일정 등록';
-                deleteBtn.classList.add('hidden');
-                selectCategoryChip('미팅');
+                document.getElementById('sheetTitle').textContent = '새 쏠라포스 현장 일정 등록';
+                document.getElementById('editEventId').value = '';
+                document.getElementById('inputProjectId').value = '';
+                document.getElementById('inputProjectSearch').value = '';
+                renderCategoryChips(eventCategoriesList[0] || '미팅');
                 setScheduleType(defaultType);
-                const d = defaultDate || window.selectedDateStr;
-                document.getElementById('inputStartDate').value = d;
-                document.getElementById('inputEndDate').value = d;
+                const targetDate = prefillDate || selectedDateStr || `${monthKey}-01`;
+                document.getElementById('inputStartDate').value = targetDate;
+                document.getElementById('inputEndDate').value = targetDate;
+                document.getElementById('inputTitle').value = '';
+                document.getElementById('inputObserver').value = '';
+                document.getElementById('inputMemo').value = '';
+                deleteBtn.classList.add('hidden');
             }
 
+            document.getElementById('projectDropdown').classList.add('hidden');
             modal.classList.remove('hidden');
-        };
+        }
 
-        window.closeEventSheet = function() {
+        function closeEventSheet() {
             document.getElementById('eventSheetModal').classList.add('hidden');
-        };
+            document.getElementById('projectDropdown').classList.add('hidden');
+        }
 
-        window.handleEventSubmit = async function(e) {
+        function selectCategoryChip(cat) {
+            renderCategoryChips(cat);
+        }
+
+        function setScheduleType(type) {
+            const isTentative = type === 'TENTATIVE';
+            document.getElementById('inputScheduleType').value = isTentative ? 'TENTATIVE' : 'CONFIRMED';
+
+            const btnConf = document.getElementById('btnTypeConfirmed');
+            const btnTent = document.getElementById('btnTypeTentative');
+            const confFields = document.getElementById('confirmedFields');
+            const startInput = document.getElementById('inputStartDate');
+            const endInput = document.getElementById('inputEndDate');
+
+            if (isTentative) {
+                btnTent.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm';
+                btnConf.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                confFields.classList.add('hidden');
+                startInput.required = false;
+                endInput.required = false;
+                const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+                if (!startInput.value) startInput.value = `${monthKey}-01`;
+                if (!endInput.value) endInput.value = `${monthKey}-01`;
+            } else {
+                btnConf.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
+                btnTent.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                confFields.classList.remove('hidden');
+                startInput.required = true;
+                endInput.required = true;
+            }
+        }
+
+        function syncEndDate() {
+            const startEl = document.getElementById('inputStartDate');
+            const endEl = document.getElementById('inputEndDate');
+            if (startEl.value && (!endEl.value || endEl.value < startEl.value)) {
+                endEl.value = startEl.value;
+            }
+        }
+
+        function onProjectSearchInput(val) {
+            document.getElementById('inputProjectId').value = '';
+            renderProjectDropdown(val, true);
+        }
+
+        function renderProjectDropdown(query, show) {
+            const dropdown = document.getElementById('projectDropdown');
+            const q = (query || '').trim().toLowerCase();
+            const matched = projectsData.filter(p =>
+                !q ||
+                (p.name || '').toLowerCase().includes(q) ||
+                (p.address || '').toLowerCase().includes(q) ||
+                (p.constructionTeam || '').toLowerCase().includes(q)
+            );
+
+            if (matched.length === 0) {
+                dropdown.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-500 dark:text-zinc-400">
+                    일치하는 기존 현장이 없습니다. 입력한 <strong>"${escapeHtml(query)}"</strong> 이름으로 새 현장이 자동 등록됩니다.
+                </div>`;
+            } else {
+                dropdown.innerHTML = matched.map(p => `<button type="button" onclick="selectProjectFromDropdown('${p.id}')"
+                    class="w-full px-3 py-2 text-left hover:bg-amber-50 dark:hover:bg-zinc-700 border-b last:border-b-0 border-slate-100 dark:border-zinc-700/60">
+                    <div class="text-xs font-bold text-slate-800 dark:text-zinc-100">${escapeHtml(p.name)}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.constructionTeam || '')} · ${escapeHtml(p.address || '')}</div>
+                </button>`).join('');
+            }
+
+            if (show) dropdown.classList.remove('hidden');
+        }
+
+        function selectProjectFromDropdown(projId) {
+            const proj = projectsData.find(p => p.id === projId);
+            if (!proj) return;
+            document.getElementById('inputProjectId').value = proj.id;
+            document.getElementById('inputProjectSearch').value = proj.name;
+            document.getElementById('projectDropdown').classList.add('hidden');
+        }
+
+        async function handleEventSubmit(e) {
             e.preventDefault();
-            if (!isAdminMode()) return;
-            const editId = document.getElementById('editEventId').value;
-            let projectId = document.getElementById('inputProjectId').value;
-            const searchName = document.getElementById('inputProjectSearch').value.trim();
-
-            if (!searchName) {
-                showToast('현장명을 입력하거나 선택해 주세요.', true);
+            if (accessMode !== 'admin') {
+                showToast('보기 전용 모드에서는 저장할 수 없습니다.');
                 return;
             }
 
-            if (!projectId) {
-                const exact = projectsData.find(p => (p.name || '').toLowerCase() === searchName.toLowerCase());
-                if (exact) projectId = exact.id;
+            let projectId = document.getElementById('inputProjectId').value.trim();
+            const projectNameInput = document.getElementById('inputProjectSearch').value.trim();
+            if (!projectNameInput) {
+                showToast('현장명을 입력해 주세요.');
+                return;
             }
 
-            const proj = projectsData.find(p => p.id === projectId);
-            const scheduleType = document.getElementById('inputScheduleType').value;
-            const startDateVal = document.getElementById('inputStartDate').value;
-            const endDateVal = document.getElementById('inputEndDate').value || startDateVal;
-            const now = Date.now();
-            const evId = editId || `sp_evt_${now}_${Math.random().toString(36).slice(2, 6)}`;
+            let matchedProj = projectsData.find(p => p.id === projectId) || projectsData.find(p => p.name === projectNameInput);
+            if (!matchedProj) {
+                const defaultTeam = getAllTeamOptions().includes('쏠라포스') ? '쏠라포스' : (getAllTeamOptions()[0] || '쏠라포스');
+                matchedProj = {
+                    id: 'sp_proj_' + Date.now(),
+                    constructionTeam: defaultTeam,
+                    name: projectNameInput,
+                    address: '',
+                    notes: '',
+                    createdAt: Date.now()
+                };
+                projectsData.unshift(matchedProj);
+                await saveProjectToCloud(matchedProj);
+            }
+            projectId = matchedProj.id;
 
-            const payload = {
-                id: evId,
-                projectId: projectId || '',
-                projectName: proj ? proj.name : searchName,
-                category: document.getElementById('inputCategory').value || '미팅',
-                title: document.getElementById('inputTitle').value.trim(),
+            const editId = document.getElementById('editEventId').value.trim();
+            const category = document.getElementById('inputCategory').value;
+            const scheduleType = document.getElementById('inputScheduleType').value;
+            const title = document.getElementById('inputTitle').value.trim();
+            const observer = document.getElementById('inputObserver').value.trim();
+            const memo = document.getElementById('inputMemo').value.trim();
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+
+            let startDate = document.getElementById('inputStartDate').value || selectedDateStr || `${monthKey}-01`;
+            let endDate = document.getElementById('inputEndDate').value || startDate;
+            if (endDate < startDate) endDate = startDate;
+
+            const eventObj = {
+                id: editId || ('sp_evt_' + Date.now()),
+                projectId,
+                projectName: matchedProj.name,
+                category,
+                title,
                 scheduleType,
-                startDate: startDateVal,
-                endDate: endDateVal,
-                tentativeMonth: scheduleType === 'TENTATIVE' ? startDateVal.slice(0, 7) : '',
-                tentativePeriod: scheduleType === 'TENTATIVE' ? '예정' : '',
-                observer: document.getElementById('inputObserver').value.trim(),
-                memo: document.getElementById('inputMemo').value.trim(),
-                updatedAt: now
+                startDate,
+                endDate,
+                tentativeMonth: scheduleType === 'TENTATIVE' ? monthKey : '',
+                tentativePeriod: scheduleType === 'TENTATIVE' ? '날짜 미정' : '',
+                observer,
+                memo,
+                updatedAt: Date.now()
             };
 
-            if (db && currentUser) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', evId), payload);
-                } catch (err) {
-                    console.error('일정 저장 오류:', err);
-                    showToast('클라우드 저장 중 오류가 발생했습니다.', true);
-                    return;
-                }
-            } else {
-                if (editId) {
-                    calendarEventsData = calendarEventsData.map(item => item.id === evId ? payload : item);
-                } else {
-                    calendarEventsData = [payload, ...calendarEventsData];
-                }
-                renderAll();
+            const idx = calendarEventsData.findIndex(item => item.id === eventObj.id);
+            if (idx >= 0) calendarEventsData[idx] = eventObj;
+            else calendarEventsData.unshift(eventObj);
+
+            if (scheduleType === 'CONFIRMED') {
+                selectedDateStr = startDate;
+                const [sy, sm] = startDate.split('-').map(Number);
+                currentYear = sy;
+                currentMonth = sm - 1;
             }
 
+            renderAll();
             closeEventSheet();
-            showToast(editId ? '일정이 수정되었습니다.' : '쏠라포스 현장 일정이 등록되었습니다.');
-        };
+            await saveEventToCloud(eventObj);
+            showToast(editId ? '일정이 수정되었습니다.' : '새 현장 일정이 등록되었습니다.');
+        }
 
-        window.deleteEvent = async function() {
-            if (!isAdminMode()) return;
-            const editId = document.getElementById('editEventId').value;
+        async function deleteEvent() {
+            if (accessMode !== 'admin') return;
+            const editId = document.getElementById('editEventId').value.trim();
             if (!editId) return;
-
-            if (db && currentUser) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_events', editId));
-                } catch (err) {
-                    console.error('일정 삭제 오류:', err);
-                    showToast('삭제 중 오류가 발생했습니다.', true);
-                    return;
-                }
-            } else {
-                calendarEventsData = calendarEventsData.filter(item => item.id !== editId);
-                renderAll();
-            }
-
+            calendarEventsData = calendarEventsData.filter(item => item.id !== editId);
+            renderAll();
             closeEventSheet();
+            await deleteEventFromCloud(editId);
             showToast('일정이 삭제되었습니다.');
-        };
+        }
 
-        // 바텀시트 2: 쏠라포스 현장 및 협력업체 관리
-        window.openProjectManager = function() {
-            if (!isAdminMode()) return;
+        function openProjectManager() {
+            if (accessMode !== 'admin') {
+                showToast('보기 전용 모드에서는 현장 관리를 열 수 없습니다.');
+                return;
+            }
+            renderProjectTeamSelect();
             renderProjectManagerList();
             document.getElementById('projectManagerModal').classList.remove('hidden');
-        };
+        }
 
-        window.closeProjectManager = function() {
+        function closeProjectManager() {
             document.getElementById('projectManagerModal').classList.add('hidden');
-        };
+        }
+
+        async function handleAddProject(e) {
+            e.preventDefault();
+            if (accessMode !== 'admin') return;
+
+            const team = document.getElementById('newProjTeam').value;
+            const name = document.getElementById('newProjName').value.trim();
+            const address = document.getElementById('newProjAddress').value.trim();
+            const notes = document.getElementById('newProjNotes').value.trim();
+
+            if (!name) return;
+
+            const newProj = {
+                id: 'sp_proj_' + Date.now(),
+                constructionTeam: team,
+                name,
+                address,
+                notes,
+                createdAt: Date.now()
+            };
+
+            projectsData.unshift(newProj);
+            document.getElementById('newProjName').value = '';
+            document.getElementById('newProjAddress').value = '';
+            document.getElementById('newProjNotes').value = '';
+
+            renderProjectManagerList();
+            renderAllFilterUI();
+            await saveProjectToCloud(newProj);
+            showToast('새 현장이 등록되었습니다.');
+        }
 
         function renderProjectManagerList() {
             const listEl = document.getElementById('projectManagerList');
             const badgeEl = document.getElementById('projectTotalBadge');
-            badgeEl.textContent = `${projectsData.length}개 현장`;
+            if (badgeEl) badgeEl.textContent = `${projectsData.length}개 현장`;
 
             if (projectsData.length === 0) {
-                listEl.innerHTML = `<p class="py-4 text-center text-xs text-slate-400">등록된 현장이 없습니다.</p>`;
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">등록된 현장이 없습니다.</div>`;
                 return;
             }
 
-            listEl.innerHTML = projectsData.map(p => `
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-start justify-between gap-2">
-                    <div class="min-w-0 space-y-1">
-                        ${p.constructionTeam ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">${escapeHtml(p.constructionTeam)}</span>` : ''}
-                        <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
-                        ${p.address ? `<p class="text-[11px] text-slate-600 dark:text-zinc-300 truncate">📍 ${escapeHtml(p.address)}</p>` : ''}
-                        ${p.notes ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 whitespace-pre-wrap">※ ${escapeHtml(p.notes)}</p>` : ''}
+            listEl.innerHTML = projectsData.map(p => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-start justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
+                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</span>
                     </div>
-                    <button type="button" onclick="deleteProjectItem('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold shrink-0">
-                        삭제
-                    </button>
+                    ${p.address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.address)}</p>` : ''}
+                    ${p.notes ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
-            `).join('');
+                <button type="button" onclick="removeProject('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold shrink-0">삭제</button>
+            </div>`).join('');
         }
 
-        window.handleAddProject = async function(e) {
-            e.preventDefault();
-            if (!isAdminMode()) return;
-            const name = document.getElementById('newProjName').value.trim();
-            if (!name) return;
+        async function removeProject(projId) {
+            if (accessMode !== 'admin') return;
+            projectsData = projectsData.filter(p => p.id !== projId);
+            renderProjectManagerList();
+            renderAllFilterUI();
+            await deleteProjectFromCloud(projId);
+            showToast('현장이 삭제되었습니다.');
+        }
 
-            const now = Date.now();
-            const newProj = {
-                id: `sp_proj_${now}`,
-                constructionTeam: document.getElementById('newProjTeam').value || '쏠라포스',
-                name,
-                address: document.getElementById('newProjAddress').value.trim(),
-                notes: document.getElementById('newProjNotes').value.trim(),
-                createdAt: now
-            };
+        function exportCalendarCSV() {
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const rows = getFilteredEvents().filter(ev =>
+                (ev.startDate && ev.startDate.startsWith(monthKey)) || ev.tentativeMonth === monthKey
+            );
 
-            if (db && currentUser) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', newProj.id), newProj);
-                } catch (err) {
-                    console.error('현장 등록 오류:', err);
-                    showToast('현장 등록 중 오류가 발생했습니다.', true);
-                    return;
-                }
-            } else {
-                projectsData = [newProj, ...projectsData];
-                syncTeamOptionsAndLabels();
-                renderProjectManagerList();
-                renderAll();
-            }
+            const headers = ['구분', '협력업체', '현장명', '세부내용', '시작일', '종료일', '입회자', '메모'];
+            const csvLines = [
+                headers.join(','),
+                ...rows.map(ev => {
+                    const team = getProjectTeam(ev);
+                    const typeLabel = ev.scheduleType === 'TENTATIVE' ? '예정' : '확정';
+                    return [
+                        typeLabel,
+                        team,
+                        ev.projectName || '',
+                        ev.title || ev.category || '',
+                        ev.scheduleType === 'TENTATIVE' ? `${monthKey} (미정)` : (ev.startDate || ''),
+                        ev.scheduleType === 'TENTATIVE' ? '' : (ev.endDate || ''),
+                        ev.observer || '',
+                        (ev.memo || '').replace(/\r?\n/g, ' ')
+                    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+                })
+            ];
 
-            document.getElementById('newProjName').value = '';
-            document.getElementById('newProjAddress').value = '';
-            document.getElementById('newProjNotes').value = '';
-            showToast('신규 현장이 등록되었습니다.');
-        };
-
-        window.deleteProjectItem = async function(projId) {
-            if (!isAdminMode()) return;
-            if (db && currentUser) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'solarpos_projects', projId));
-                } catch (err) {
-                    console.error('현장 삭제 오류:', err);
-                    showToast('삭제 중 오류가 발생했습니다.', true);
-                    return;
-                }
-            } else {
-                projectsData = projectsData.filter(p => p.id !== projId);
-                syncTeamOptionsAndLabels();
-                renderProjectManagerList();
-                renderAll();
-            }
-            showToast('현장 정보가 삭제되었습니다.');
-        };
-
-        // CSV 엑셀 내보내기
-        window.exportCalendarCSV = function() {
-            const headers = ['구분', '현장명', '세부내용', '시작일', '종료일', '입회자/담당자', '메모'];
-            const rows = [];
-
-            calendarEventsData.forEach(ev => {
-                const start = ev.scheduleType === 'TENTATIVE' ? `${ev.startDate || ev.tentativeMonth} (예정)` : (ev.startDate || '');
-                const end = ev.endDate || '';
-                rows.push([ev.category || '일정', ev.projectName || '', ev.title || '', start, end, ev.observer || '', (ev.memo || '').replace(/\n/g, ' ')]);
-            });
-
-            const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `쏠라포스_현장일정_${formatDateISO(new Date())}.csv`;
+            a.download = `쏠라포스_현장일정_${monthKey}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('쏠라포스 일정 CSV 파일이 저장되었습니다.');
-        };
-
-        // 앱 초기화
-        function initSolarposApp() {
-            applyTheme(false);
-            applyRoleUI();
-            initCalendarSwipe();
-            syncFilterListsAndLabels();
-            renderAll();
-            initRealtimeCloud();
+            showToast(`${currentYear}년 ${currentMonth + 1}월 일정 CSV가 저장되었습니다.`);
         }
 
-        window.addEventListener('DOMContentLoaded', initSolarposApp);
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            try { localStorage.setItem('solarpos_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeIcons(isDark);
+        }
+
+        function updateThemeIcons(isDark) {
+            const moon = document.getElementById('iconMoon');
+            const sun = document.getElementById('iconSun');
+            if (moon && sun) {
+                moon.classList.toggle('hidden', isDark);
+                sun.classList.toggle('hidden', !isDark);
+            }
+        }
+
+        function formatDateISO(dateObj) {
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/'/g, "\\'");
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            box.innerHTML = `<div class="px-4 py-2 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold shadow-lg whitespace-nowrap">${escapeHtml(msg)}</div>`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { box.innerHTML = ''; }, 2400);
+        }
+
+        window.toggleFilterPopover = toggleFilterPopover;
+        window.onDraftCheckboxChange = onDraftCheckboxChange;
+        window.resetDraftFilter = resetDraftFilter;
+        window.cancelFilterPopover = cancelFilterPopover;
+        window.confirmFilterPopover = confirmFilterPopover;
+        window.addCustomFilterItem = addCustomFilterItem;
+        window.removeCustomFilterItem = removeCustomFilterItem;
+        window.changeMonth = changeMonth;
+        window.goToday = goToday;
+        window.selectDate = selectDate;
+        window.exportCalendarCSV = exportCalendarCSV;
+        window.toggleTheme = toggleTheme;
+        window.toggleAccessMode = toggleAccessMode;
+        window.closeRoleSwitchModal = closeRoleSwitchModal;
+        window.applyRoleMode = applyRoleMode;
+        window.copyViewOnlyUrl = copyViewOnlyUrl;
+        window.openViewDetailModal = openViewDetailModal;
+        window.closeViewDetailModal = closeViewDetailModal;
+        window.openEventSheet = openEventSheet;
+        window.closeEventSheet = closeEventSheet;
+        window.selectCategoryChip = selectCategoryChip;
+        window.setScheduleType = setScheduleType;
+        window.syncEndDate = syncEndDate;
+        window.onProjectSearchInput = onProjectSearchInput;
+        window.renderProjectDropdown = renderProjectDropdown;
+        window.selectProjectFromDropdown = selectProjectFromDropdown;
+        window.handleEventSubmit = handleEventSubmit;
+        window.deleteEvent = deleteEvent;
+        window.openProjectManager = openProjectManager;
+        window.closeProjectManager = closeProjectManager;
+        window.handleAddProject = handleAddProject;
+        window.removeProject = removeProject;
+
+        (function initApp() {
+            let savedTheme = false;
+            try { savedTheme = localStorage.getItem('solarpos_theme') === 'dark'; } catch (e) {}
+            if (savedTheme) document.documentElement.classList.add('dark');
+            updateThemeIcons(savedTheme);
+
+            loadLocalFallbackData();
+            renderLegendBar();
+            renderCategoryChips('미팅');
+            applyRoleUI();
+            renderAll();
+            initFirebaseAndSync();
+        })();
     </script>
 </body>
 </html>
