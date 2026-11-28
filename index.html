@@ -17,31 +17,45 @@
     <script>
         // 단일 HTML 파일에서도 모바일 홈 화면 '앱 설치(PWA)'가 동작하도록 Web Manifest 동적 등록
         (function() {
-            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#ffffff"/><text x="44" y="285" fill="#1c1917" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="100" letter-spacing="-3">solar<tspan fill="#e63917">POS</tspan></text><text x="68" y="395" fill="#475569" font-family="sans-serif" font-weight="700" font-size="54">쏠라포스 일정</text></svg>`;
-            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-            const manifest = {
-                name: '쏠라포스 현장 일정 캘린더',
-                short_name: '쏠라포스 일정',
-                start_url: location.href,
-                scope: location.origin + location.pathname.replace(/[^/]*$/, ''),
-                display: 'standalone',
-                background_color: '#f1f5f9',
-                theme_color: '#0f172a',
-                icons: [
-                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const manifestEl = document.getElementById('pwaManifestLink');
-            if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#ffffff"/><text x="44" y="285" fill="#1c1917" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="100" letter-spacing="-3">solar<tspan fill="#e63917">POS</tspan></text><text x="68" y="395" fill="#475569" font-family="sans-serif" font-weight="700" font-size="54">쏠라포스 일정</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+                const manifest = {
+                    name: '쏠라포스 현장 일정 캘린더',
+                    short_name: '쏠라포스 일정',
+                    start_url: location.href,
+                    scope: location.origin + location.pathname.replace(/[^/]*$/, ''),
+                    display: 'standalone',
+                    background_color: '#f1f5f9',
+                    theme_color: '#0f172a',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestEl = document.getElementById('pwaManifestLink');
+                if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+            } catch (err) {
+                console.warn('Manifest 등록 건너뜀:', err);
+            }
         })();
     </script>
 
     <style>
         /* 모바일 및 사내 보안망 환경 최적화 내장 스타일시트 */
-        *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; -webkit-tap-highlight-color: transparent; }
-        html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+        *, ::before, ::after {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html {
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        }
         body {
             margin: 0;
             background-color: #f1f5f9;
@@ -49,6 +63,7 @@
             -webkit-font-smoothing: antialiased;
             padding-bottom: calc(88px + env(safe-area-inset-bottom));
             transition: background-color 0.2s, color 0.2s;
+            overflow-x: hidden;
         }
         html.dark body { background-color: #09090b; color: #f4f4f5; }
         html.dark *, html.dark ::before, html.dark ::after { border-color: #27272a; }
@@ -68,11 +83,8 @@
         .items-center { align-items: center; }
         .items-start { align-items: flex-start; }
         .justify-between { justify-content: space-between; }
-        .justify-around { justify-content: space-around; }
-        .justify-evenly { justify-content: space-evenly; }
         .justify-center { justify-content: center; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
         .gap-0\.5 { gap: 0.125rem; }
@@ -100,6 +112,7 @@
         .right-0 { right: 0; }
         .-translate-x-1\/2 { transform: translateX(-50%); }
         .pointer-events-none { pointer-events: none; }
+        .z-20 { z-index: 20; }
         .z-30 { z-index: 30; }
         .z-40 { z-index: 40; }
         .z-50 { z-index: 50; }
@@ -108,32 +121,28 @@
         .w-auto { width: auto; }
         .w-1\.5 { width: 0.375rem; }
         .w-2 { width: 0.5rem; }
-        .w-2\.5 { width: 0.625rem; }
+        .w-3\.5 { width: 0.875rem; }
         .w-4 { width: 1rem; }
         .w-5 { width: 1.25rem; }
-        .w-6 { width: 1.5rem; }
-        .w-8 { width: 2rem; }
         .h-1\.5 { height: 0.375rem; }
         .h-2 { height: 0.5rem; }
-        .h-2\.5 { height: 0.625rem; }
+        .h-3\.5 { height: 0.875rem; }
         .h-4 { height: 1rem; }
         .h-5 { height: 1.25rem; }
         .h-6 { height: 1.5rem; }
-        .h-8 { height: 2rem; }
         .min-w-0 { min-width: 0; }
         .max-w-lg { max-width: 32rem; }
         .max-h-44 { max-height: 11rem; }
+        .max-h-52 { max-height: 13rem; }
+        .max-h-60 { max-height: 15rem; }
+        .max-h-\[85vh\] { max-height: 85vh; }
         .max-h-\[90vh\] { max-height: 90vh; }
         .mx-auto { margin-left: auto; margin-right: auto; }
-        .flex-wrap { flex-wrap: wrap; }
 
-        .p-1 { padding: 0.25rem; }
         .p-1\.5 { padding: 0.375rem; }
         .p-2 { padding: 0.5rem; }
         .p-3 { padding: 0.75rem; }
-        .p-3\.5 { padding: 0.875rem; }
         .p-4 { padding: 1rem; }
-        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
         .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
         .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
         .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
@@ -155,12 +164,8 @@
         .pb-2 { padding-bottom: 0.5rem; }
         .mt-0\.5 { margin-top: 0.125rem; }
         .mt-1 { margin-top: 0.25rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .mt-3 { margin-top: 0.75rem; }
         .mb-0\.5 { margin-bottom: 0.125rem; }
         .mb-1 { margin-bottom: 0.25rem; }
-        .mb-1\.5 { margin-bottom: 0.375rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
 
         .text-\[9px\] { font-size: 9px; line-height: 11px; }
         .text-\[10px\] { font-size: 10px; line-height: 13px; }
@@ -168,18 +173,16 @@
         .text-xs { font-size: 12px; line-height: 16px; }
         .text-sm { font-size: 14px; line-height: 20px; }
         .text-base { font-size: 16px; line-height: 22px; }
-        .text-lg { font-size: 18px; line-height: 24px; }
         .leading-none { line-height: 1; }
         .font-medium { font-weight: 500; }
         .font-semibold { font-weight: 600; }
         .font-bold { font-weight: 700; }
-        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
         .text-center { text-align: center; }
         .text-left { text-align: left; }
         .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .whitespace-nowrap { white-space: nowrap; }
         .whitespace-pre-wrap { white-space: pre-wrap; }
-        .block { display: block; }
+        .inline-block { display: inline-block; }
 
         .border { border-width: 1px; }
         .border-t { border-top-width: 1px; }
@@ -192,10 +195,9 @@
         .rounded-t-3xl { border-top-left-radius: 1.5rem; border-top-right-radius: 1.5rem; }
         .rounded-full { border-radius: 9999px; }
         .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-        .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15); }
+        .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,0.18); }
         .overflow-hidden { overflow: hidden; }
         .overflow-y-auto { overflow-y: auto; }
-        .overflow-x-auto { overflow-x: auto; }
 
         /* 색상 스타일 */
         .bg-white { background-color: #ffffff; }
@@ -206,15 +208,12 @@
         .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
         .bg-amber-50 { background-color: #fffbeb; }
         .bg-amber-500 { background-color: #f59e0b; }
-        .bg-amber-600 { background-color: #d97706; }
         .bg-emerald-50 { background-color: #ecfdf5; }
         .bg-emerald-400 { background-color: #34d399; }
         .bg-emerald-500 { background-color: #10b981; }
-        .bg-emerald-600 { background-color: #059669; }
         .bg-sky-50 { background-color: #f0f9ff; }
         .bg-sky-500 { background-color: #0ea5e9; }
         .bg-blue-500 { background-color: #3b82f6; }
-        .bg-indigo-500 { background-color: #6366f1; }
         .bg-purple-50 { background-color: #faf5ff; }
         .bg-purple-500 { background-color: #a855f7; }
         .bg-rose-50 { background-color: #fff1f2; }
@@ -244,7 +243,6 @@
         .border-slate-300 { border-color: #cbd5e1; }
         .border-slate-700 { border-color: #334155; }
         .border-amber-200 { border-color: #fde68a; }
-        .border-amber-400 { border-color: #fbbf24; }
         .border-amber-500 { border-color: #f59e0b; }
         .border-emerald-200 { border-color: #a7f3d0; }
         .border-sky-200 { border-color: #bae6fd; }
@@ -255,7 +253,6 @@
         html.dark .dark\:bg-zinc-900 { background-color: #18181b; }
         html.dark .dark\:bg-zinc-950 { background-color: #09090b; }
         html.dark .dark\:bg-zinc-800 { background-color: #27272a; }
-        html.dark .dark\:bg-zinc-700 { background-color: #3f3f46; }
         html.dark .dark\:bg-zinc-100 { background-color: #f4f4f5; }
         html.dark .dark\:bg-amber-950\/50 { background-color: rgba(69, 26, 3, 0.5); }
         html.dark .dark\:bg-emerald-950\/50 { background-color: rgba(2, 44, 34, 0.5); }
@@ -271,7 +268,6 @@
         html.dark .dark\:text-zinc-500 { color: #71717a; }
         html.dark .dark\:text-amber-300 { color: #fcd34d; }
         html.dark .dark\:text-amber-400 { color: #fbbf24; }
-        html.dark .dark\:text-emerald-300 { color: #6ee7b7; }
         html.dark .dark\:text-emerald-400 { color: #34d399; }
         html.dark .dark\:text-sky-300 { color: #7dd3fc; }
         html.dark .dark\:text-purple-300 { color: #d8b4fe; }
@@ -323,39 +319,39 @@
 </head>
 <body>
 
-    <!-- 상단 앱 헤더 -->
-    <header class="sticky top-0 z-30 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 px-3.5 py-2.5 shadow-sm">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
+    <!-- 상단 앱 헤더 (좁은 화면에서도 겹치지 않도록 유연한 배치) -->
+    <header class="sticky top-0 z-30 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 px-3 py-2.5 shadow-sm">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
                 <!-- 쏠라포스(solarPOS) 브랜드 로고 -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 64" class="h-6 w-auto shrink-0" aria-label="solarPOS">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 64" class="h-5 w-auto shrink-0" aria-label="solarPOS">
                     <text x="2" y="48" fill="#1c1917" class="dark:fill-white" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="52" letter-spacing="-1.8">solar<tspan fill="#e63917">POS</tspan></text>
                 </svg>
-                <span class="text-sm font-bold text-slate-600 dark:text-zinc-300 truncate">현장 캘린더</span>
+                <span class="text-xs font-bold text-slate-600 dark:text-zinc-300 whitespace-nowrap">현장 캘린더</span>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
                 <!-- 저장 상태 배지 -->
-                <div id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">
-                    <span class="relative flex h-2 w-2">
+                <div id="syncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold whitespace-nowrap">
+                    <span class="relative flex h-2 w-2 shrink-0">
                         <span id="syncPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span id="syncDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
-                    <span id="syncLabel">실시간 연결중</span>
+                    <span id="syncLabel">연결중</span>
                 </div>
 
-                <!-- 권한 모드 전환 버튼 (관리자 전용: 클릭 시 보기전용 링크 복사 및 모드 전환 / 보기 전용: 클릭 불가 안내 배지) -->
+                <!-- 권한 모드 전환 버튼 -->
                 <button type="button" id="roleToggleBtn" onclick="toggleAccessMode()"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold shadow-sm">
+                    class="inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap">
                     <span id="roleModeLabel">관리자</span>
                 </button>
 
                 <!-- 다크/라이트 테마 버튼 -->
-                <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300" aria-label="테마 변경">
-                    <svg id="iconMoon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" aria-label="테마 변경">
+                    <svg id="iconMoon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
-                    <svg id="iconSun" class="w-4 h-4 text-amber-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg id="iconSun" class="w-3.5 h-3.5 text-amber-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
                 </button>
@@ -366,23 +362,68 @@
     <!-- 메인 컨텐츠 -->
     <main class="max-w-lg mx-auto px-3 pt-3 space-y-3">
 
-        <!-- 상단 필터 바 (협력업체 필터 + 일정 구분 필터) -->
-        <section class="space-y-2">
+        <!-- 상단 필터 바: 협력업체 및 일정 구분 다중 선택 (항목 체크 시 닫히지 않고 '확인' 버튼 클릭 시 반영) -->
+        <section class="relative z-20 space-y-2" id="multiFilterSection">
             <div class="grid grid-cols-2 gap-2">
-                <select id="constructionTeamFilter" onchange="onFilterChange()"
-                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm">
-                    <option value="ALL">전체 협력업체</option>
-                </select>
+                <!-- 협력업체 중복 선택 트리거 -->
+                <div class="relative">
+                    <button type="button" id="teamFilterBtn" onclick="toggleFilterPopover('team')"
+                        class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm flex items-center justify-between gap-1.5">
+                        <span id="teamFilterLabel" class="truncate">전체 협력업체</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
 
-                <select id="categoryFilter" onchange="onFilterChange()"
-                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm">
-                    <option value="ALL">전체 일정 (미팅·실측·시공·AS·기타)</option>
-                    <option value="미팅">미팅</option>
-                    <option value="실측">실측</option>
-                    <option value="시공">시공</option>
-                    <option value="AS">AS</option>
-                    <option value="기타">기타</option>
-                </select>
+                    <!-- 협력업체 중복 선택 팝오버 -->
+                    <div id="teamFilterPopover" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg p-2.5 space-y-2 z-40">
+                        <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-zinc-800">
+                            <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">협력업체 중복 선택</span>
+                            <button type="button" onclick="resetDraftFilter('team')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
+                        </div>
+                        <div id="teamFilterOptions" class="max-h-44 overflow-y-auto space-y-1"></div>
+                        <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-1.5">
+                            <button type="button" onclick="cancelFilterPopover('team')"
+                                class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold">
+                                취소
+                            </button>
+                            <button type="button" onclick="confirmFilterPopover('team')"
+                                class="flex-1 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">
+                                확인
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 일정 구분 중복 선택 트리거 -->
+                <div class="relative">
+                    <button type="button" id="categoryFilterBtn" onclick="toggleFilterPopover('category')"
+                        class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-sm flex items-center justify-between gap-1.5">
+                        <span id="categoryFilterLabel" class="truncate">전체 일정</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- 일정 구분 중복 선택 팝오버 -->
+                    <div id="categoryFilterPopover" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg p-2.5 space-y-2 z-40">
+                        <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-zinc-800">
+                            <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">일정 구분 중복 선택</span>
+                            <button type="button" onclick="resetDraftFilter('category')" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">전체 초기화</button>
+                        </div>
+                        <div id="categoryFilterOptions" class="space-y-1"></div>
+                        <div class="pt-1.5 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-1.5">
+                            <button type="button" onclick="cancelFilterPopover('category')"
+                                class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold">
+                                취소
+                            </button>
+                            <button type="button" onclick="confirmFilterPopover('category')"
+                                class="flex-1 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">
+                                확인
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -416,12 +457,12 @@
                 </div>
 
                 <!-- 색상 범례 -->
-                <div class="flex items-center justify-between gap-3 px-2 py-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>미팅</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>실측</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>시공</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>AS</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-500"></span>기타</span>
+                <div class="flex items-center justify-between gap-2 px-1 py-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>미팅</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>실측</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>시공</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>AS</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>기타</span>
                 </div>
             </div>
 
@@ -444,7 +485,7 @@
         <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
             <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 flex items-center justify-between">
                 <div>
-                    <h2 id="selectedDateTitle" class="text-sm font-bold text-slate-900 dark:text-white">2026년 11월 27일 (금)</h2>
+                    <h2 id="selectedDateTitle" class="text-sm font-bold text-slate-900 dark:text-white">2026년 11월 28일 (토)</h2>
                     <p id="selectedDateSub" class="text-[11px] text-slate-500 dark:text-zinc-400">선택한 날짜의 쏠라포스 현장 일정 내역</p>
                 </div>
             </div>
@@ -521,7 +562,7 @@
         </div>
     </div>
 
-    <!-- 권한 모드 선택 / 비밀번호 확인 모달 -->
+    <!-- 권한 모드 선택 / 링크 복사 모달 -->
     <div id="roleSwitchModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
         <div class="fixed inset-0 bg-slate-900/60" onclick="closeRoleSwitchModal()"></div>
         <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-slate-200 dark:border-zinc-800 shadow-lg animate-sheet">
@@ -550,7 +591,7 @@
                     </button>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-1.5">
-                    <p class="text-[11px] font-bold text-slate-700 dark:text-zinc-300">보기 전용 전용 링크 복사</p>
+                    <p class="text-[11px] font-bold text-slate-700 dark:text-zinc-300">보기 전용 링크 복사</p>
                     <div class="flex items-center gap-1.5">
                         <input type="text" id="viewOnlyShareUrl" readonly
                             class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] text-slate-600 dark:text-zinc-300">
@@ -569,7 +610,6 @@
         <div class="fixed inset-0 bg-slate-900/60" onclick="closeEventSheet()"></div>
         <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-slate-200 dark:border-zinc-800 shadow-lg animate-sheet max-h-[90vh] overflow-y-auto">
             <form onsubmit="handleEventSubmit(event)" class="p-4 space-y-3.5">
-                <!-- 상단 핸들 및 타이틀 -->
                 <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -586,7 +626,7 @@
                 <input type="hidden" id="inputProjectId">
                 <input type="hidden" id="inputScheduleType" value="CONFIRMED">
 
-                <!-- 1. 현장(프로젝트) 검색 및 선택 (직접 입력도 가능) -->
+                <!-- 1. 현장(프로젝트) 검색 및 선택 -->
                 <div class="relative">
                     <div class="flex items-center justify-between mb-1">
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300">현장명 (현장 검색 또는 직접 입력) <span class="text-rose-500">*</span></label>
@@ -636,25 +676,6 @@
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">종료일 <span class="text-rose-500">*</span></label>
                         <input type="date" id="inputEndDate" required
                             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
-                    </div>
-                </div>
-
-                <!-- 예정 시기 입력 필드 -->
-                <div id="tentativeFields" class="hidden grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">예정 연·월</label>
-                        <input type="month" id="inputTentativeMonth"
-                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">예정 시기</label>
-                        <select id="inputTentativePeriod"
-                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
-                            <option value="초 예정">초 예정</option>
-                            <option value="중순 예정">중순 예정</option>
-                            <option value="하순 예정">하순 예정</option>
-                            <option value="월중 예정">월중 예정</option>
-                        </select>
                     </div>
                 </div>
 
@@ -773,6 +794,7 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const PARTNER_COMPANIES = ['지투파워', '에너솔라', '웹센', '쏠라포스', '지엔피', '케이디파워', '기타'];
+        const EVENT_CATEGORIES = ['미팅', '실측', '시공', 'AS', '기타'];
 
         let db = null;
         let auth = null;
@@ -793,6 +815,15 @@
         let projectsData = [];
         let calendarEventsData = [];
         let isSeeded = false;
+
+        // 확정 적용된 다중 선택 상태 (빈 Set = 전체 보기)
+        let appliedTeams = new Set();
+        let appliedCategories = new Set();
+
+        // 팝오버를 열었을 때만 사용하는 임시 초안 상태 ('확인' 누르기 전까지는 달력/목록에 미반영)
+        let draftTeams = new Set();
+        let draftCategories = new Set();
+        let activeFilterPopover = null;
 
         // 권한 모드 결정 (?mode=view 파라미터 지원, 기본값은 admin)
         const urlParams = new URLSearchParams(window.location.search);
@@ -833,7 +864,7 @@
             }
         }
 
-        // 권한 모드 UI 반영 (관리자용 vs 보기 전용)
+        // 권한 모드 UI 반영
         function applyRoleUI() {
             const admin = isAdminMode();
             const bottomBar = document.getElementById('adminBottomBar');
@@ -843,12 +874,12 @@
 
             if (bottomBar) bottomBar.classList.toggle('hidden', !admin);
             if (addTentativeBtn) addTentativeBtn.classList.toggle('hidden', !admin);
-            if (roleLabel) roleLabel.textContent = admin ? '관리자용' : '보기 전용';
+            if (roleLabel) roleLabel.textContent = admin ? '관리자' : '보기전용';
             if (roleBtn) {
                 roleBtn.disabled = !admin;
                 roleBtn.className = admin
-                    ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold shadow-sm'
-                    : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-bold cursor-default';
+                    ? 'inline-flex items-center px-2 py-1 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold shadow-sm whitespace-nowrap'
+                    : 'inline-flex items-center px-2 py-1 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-bold cursor-default whitespace-nowrap';
             }
             document.body.style.paddingBottom = admin ? 'calc(88px + env(safe-area-inset-bottom))' : '24px';
         }
@@ -898,7 +929,7 @@
             }
         };
 
-        // 초기 실행 시 클라우드가 완전히 비어있을 경우 1회 기본 샘플 시드 데이터 생성
+        // 초기 샘플 데이터
         function getDefaultSolarposData() {
             const y = todayObj.getFullYear();
             const m = String(todayObj.getMonth() + 1).padStart(2, '0');
@@ -989,7 +1020,7 @@
             }
         }
 
-        // 실시간 클라우드 구독 시작 (관리자용 & 보기 전용 실시간 공유)
+        // 실시간 클라우드 구독 시작
         async function initRealtimeCloud() {
             try {
                 const firebaseConfig = typeof __firebase_config !== 'undefined'
@@ -1021,7 +1052,7 @@
                     snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
                     projectsData = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     projectsLoaded = true;
-                    updateConstructionTeamOptions();
+                    syncTeamOptionsAndLabels();
                     if (!document.getElementById('projectManagerModal').classList.contains('hidden')) {
                         renderProjectManagerList();
                     }
@@ -1056,7 +1087,7 @@
                 const { sampleProjects, sampleEvents } = getDefaultSolarposData();
                 projectsData = sampleProjects;
                 calendarEventsData = sampleEvents;
-                updateConstructionTeamOptions();
+                syncTeamOptionsAndLabels();
                 renderAll();
                 updateSyncStatus('오프라인 보기', false);
             }
@@ -1073,25 +1104,162 @@
             setTimeout(() => { box.innerHTML = ''; }, 2400);
         };
 
-        // 협력업체 필터 옵션 갱신
-        function updateConstructionTeamOptions() {
-            const sel = document.getElementById('constructionTeamFilter');
-            if (!sel) return;
-            const prevVal = sel.value || 'ALL';
-            const extraTeams = projectsData.map(p => (p.constructionTeam || '').trim()).filter(t => t && !PARTNER_COMPANIES.includes(t));
-            const teams = [...PARTNER_COMPANIES, ...new Set(extraTeams)];
-            sel.innerHTML = `<option value="ALL">전체 협력업체</option>` +
-                teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-            if (teams.includes(prevVal)) {
-                sel.value = prevVal;
-            } else {
-                sel.value = 'ALL';
+        // ==========================================================
+        // 다중 선택 필터(협력업체 / 일정 구분) - 체크 시 닫힘 방지 및 '확인' 적용
+        // ==========================================================
+        function getAllTeams() {
+            const extraTeams = projectsData
+                .map(p => (p.constructionTeam || '').trim())
+                .filter(t => t && !PARTNER_COMPANIES.includes(t));
+            return [...PARTNER_COMPANIES, ...new Set(extraTeams)];
+        }
+
+        function updateFilterButtonLabels() {
+            const teamLabel = document.getElementById('teamFilterLabel');
+            const catLabel = document.getElementById('categoryFilterLabel');
+
+            if (teamLabel) {
+                if (appliedTeams.size === 0) {
+                    teamLabel.textContent = '전체 협력업체';
+                } else {
+                    const arr = Array.from(appliedTeams);
+                    teamLabel.textContent = arr.length === 1 ? arr[0] : `${arr[0]} 외 ${arr.length - 1}곳`;
+                }
+            }
+
+            if (catLabel) {
+                if (appliedCategories.size === 0) {
+                    catLabel.textContent = '전체 일정';
+                } else {
+                    const arr = Array.from(appliedCategories);
+                    catLabel.textContent = arr.length === 1 ? arr[0] : `${arr[0]} 외 ${arr.length - 1}개`;
+                }
             }
         }
 
-        window.onFilterChange = function() {
+        function renderDraftOptions(type) {
+            if (type === 'team') {
+                const container = document.getElementById('teamFilterOptions');
+                if (!container) return;
+                const teams = getAllTeams();
+                container.innerHTML = teams.map(team => {
+                    const checked = draftTeams.has(team);
+                    return `
+                        <label onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer text-xs">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('team', '${escapeHtml(team)}', this.checked)"
+                                    class="w-4 h-4 rounded border-slate-300 text-amber-500">
+                                <span class="font-medium text-slate-800 dark:text-zinc-100 truncate">${escapeHtml(team)}</span>
+                            </span>
+                        </label>
+                    `;
+                }).join('');
+            } else if (type === 'category') {
+                const container = document.getElementById('categoryFilterOptions');
+                if (!container) return;
+                const dotColorMap = {
+                    '미팅': 'bg-blue-500',
+                    '실측': 'bg-amber-500',
+                    '시공': 'bg-emerald-500',
+                    'AS': 'bg-rose-500',
+                    '기타': 'bg-purple-500'
+                };
+                container.innerHTML = EVENT_CATEGORIES.map(cat => {
+                    const checked = draftCategories.has(cat);
+                    return `
+                        <label onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer text-xs">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="onDraftCheckboxChange('category', '${escapeHtml(cat)}', this.checked)"
+                                    class="w-4 h-4 rounded border-slate-300 text-amber-500">
+                                <span class="w-2 h-2 rounded-full ${dotColorMap[cat] || 'bg-purple-500'} shrink-0"></span>
+                                <span class="font-medium text-slate-800 dark:text-zinc-100">${escapeHtml(cat)}</span>
+                            </span>
+                        </label>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 체크박스 클릭 시 팝오버를 닫지 않고 초안(draft) 상태만 갱신
+        window.onDraftCheckboxChange = function(type, value, isChecked) {
+            const targetSet = type === 'team' ? draftTeams : draftCategories;
+            if (isChecked) {
+                targetSet.add(value);
+            } else {
+                targetSet.delete(value);
+            }
+        };
+
+        // 팝오버 열기/닫기 (다른 팝오버가 열려있으면 초안 버리고 닫기)
+        window.toggleFilterPopover = function(type) {
+            const teamPop = document.getElementById('teamFilterPopover');
+            const catPop = document.getElementById('categoryFilterPopover');
+
+            if (activeFilterPopover === type) {
+                teamPop?.classList.add('hidden');
+                catPop?.classList.add('hidden');
+                activeFilterPopover = null;
+                return;
+            }
+
+            teamPop?.classList.add('hidden');
+            catPop?.classList.add('hidden');
+
+            if (type === 'team') {
+                draftTeams = new Set(appliedTeams);
+                renderDraftOptions('team');
+                teamPop?.classList.remove('hidden');
+                activeFilterPopover = 'team';
+            } else if (type === 'category') {
+                draftCategories = new Set(appliedCategories);
+                renderDraftOptions('category');
+                catPop?.classList.remove('hidden');
+                activeFilterPopover = 'category';
+            }
+        };
+
+        // 팝오버 내 '전체 초기화' (초안만 비우고 목록 유지)
+        window.resetDraftFilter = function(type) {
+            if (type === 'team') {
+                draftTeams.clear();
+                renderDraftOptions('team');
+            } else {
+                draftCategories.clear();
+                renderDraftOptions('category');
+            }
+        };
+
+        // 팝오버 내 '취소' (초안 폐기 후 닫기)
+        window.cancelFilterPopover = function(type) {
+            if (type === 'team') {
+                document.getElementById('teamFilterPopover')?.classList.add('hidden');
+            } else {
+                document.getElementById('categoryFilterPopover')?.classList.add('hidden');
+            }
+            if (activeFilterPopover === type) activeFilterPopover = null;
+        };
+
+        // 팝오버 내 '확인' (초안을 실제 필터에 확정 반영하고 달력·일정 목록 재렌더링)
+        window.confirmFilterPopover = function(type) {
+            if (type === 'team') {
+                appliedTeams = new Set(draftTeams);
+                document.getElementById('teamFilterPopover')?.classList.add('hidden');
+            } else {
+                appliedCategories = new Set(draftCategories);
+                document.getElementById('categoryFilterPopover')?.classList.add('hidden');
+            }
+            if (activeFilterPopover === type) activeFilterPopover = null;
+            updateFilterButtonLabels();
             renderAll();
         };
+
+        function syncTeamOptionsAndLabels() {
+            const validTeams = new Set(getAllTeams());
+            Array.from(appliedTeams).forEach(t => {
+                if (!validTeams.has(t)) appliedTeams.delete(t);
+            });
+            updateFilterButtonLabels();
+        }
 
         // 월 이동
         window.changeMonth = function(delta) {
@@ -1112,7 +1280,7 @@
             applyTheme(!isDarkTheme);
         };
 
-        // 달력 영역 좌우 스와이프(터치 슬라이드)로 월 전환
+        // 달력 영역 좌우 스와이프
         function initCalendarSwipe() {
             const grid = document.getElementById('calendarGrid');
             if (!grid) return;
@@ -1155,15 +1323,28 @@
             renderAll();
         };
 
-        // 필터링된 프로젝트 맵 반환
-        function getFilteredProjectMap() {
-            const selectedTeam = document.getElementById('constructionTeamFilter')?.value || 'ALL';
-            const map = new Map();
+        // 확정된 다중 선택 필터로 일치하는 프로젝트 ID 집합 반환
+        function getAllowedProjectIds() {
+            if (appliedTeams.size === 0) return null;
+            const set = new Set();
             projectsData.forEach(p => {
-                if (selectedTeam !== 'ALL' && (p.constructionTeam || '').trim() !== selectedTeam) return;
-                map.set(p.id, p);
+                if (appliedTeams.has((p.constructionTeam || '').trim())) {
+                    set.add(p.id);
+                }
             });
-            return map;
+            return set;
+        }
+
+        function isEventMatchedByFilters(ev, allowedProjectIds) {
+            if (appliedCategories.size > 0 && !appliedCategories.has(ev.category || '')) {
+                return false;
+            }
+            if (allowedProjectIds !== null) {
+                if (!ev.projectId || !allowedProjectIds.has(ev.projectId)) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         // 전체 UI 렌더링
@@ -1172,22 +1353,29 @@
             const month = viewDate.getMonth();
             const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
 
-            document.getElementById('monthTitle').textContent = `${year}년 ${month + 1}월`;
-            document.getElementById('tentativeTitle').textContent = `${month + 1}월 예정 일정 (날짜 미정)`;
+            const monthTitleEl = document.getElementById('monthTitle');
+            const tentativeTitleEl = document.getElementById('tentativeTitle');
+            if (monthTitleEl) monthTitleEl.textContent = `${year}년 ${month + 1}월`;
+            if (tentativeTitleEl) tentativeTitleEl.textContent = `${month + 1}월 예정 일정 (날짜 미정)`;
 
-            const allowedProjects = getFilteredProjectMap();
-            const selectedTeam = document.getElementById('constructionTeamFilter')?.value || 'ALL';
-            const catFilter = document.getElementById('categoryFilter')?.value || 'ALL';
-
+            const allowedProjectIds = getAllowedProjectIds();
             const firstDay = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
             const todayStr = formatDateISO(new Date());
 
-            // 캘린더 그리드 생성
-            const grid = document.getElementById('calendarGrid');
-            let cellsHtml = '';
+            const eventDotColorMap = {
+                '미팅': 'bg-blue-500',
+                '실측': 'bg-amber-500',
+                '시공': 'bg-emerald-500',
+                'AS': 'bg-rose-500',
+                '기타': 'bg-purple-500'
+            };
 
+            const grid = document.getElementById('calendarGrid');
+            if (!grid) return;
+
+            let cellsHtml = '';
             for (let i = 0; i < totalCells; i++) {
                 const dayNum = i - firstDay + 1;
                 if (dayNum < 1 || dayNum > daysInMonth) {
@@ -1205,17 +1393,8 @@
                 else if (dayOfWeek === 6) dayTextClass = 'text-blue-500';
 
                 const dotClasses = [];
-
-                const eventDotColorMap = {
-                    '미팅': 'bg-blue-500',
-                    '실측': 'bg-amber-500',
-                    '시공': 'bg-emerald-500',
-                    'AS': 'bg-rose-500',
-                    '기타': 'bg-purple-500'
-                };
                 calendarEventsData.forEach(ev => {
-                    if (catFilter !== 'ALL' && (ev.category || '') !== catFilter) return;
-                    if (selectedTeam !== 'ALL' && ev.projectId && !allowedProjects.has(ev.projectId)) return;
+                    if (!isEventMatchedByFilters(ev, allowedProjectIds)) return;
                     const s = ev.startDate || ev.date || '';
                     const e = ev.endDate || s;
                     if (s && dateStr >= s && dateStr <= e) {
@@ -1260,29 +1439,31 @@
             }
             grid.innerHTML = cellsHtml;
 
-            renderSelectedDateSection(allowedProjects, selectedTeam, catFilter);
-            renderTentativeSection(monthKey, allowedProjects, selectedTeam);
+            renderSelectedDateSection(allowedProjectIds);
+            renderTentativeSection(monthKey, allowedProjectIds);
         }
 
-        function renderSelectedDateSection(allowedProjects, selectedTeam, catFilter) {
+        function renderSelectedDateSection(allowedProjectIds) {
             const dateStr = window.selectedDateStr;
             const [y, m, d] = dateStr.split('-').map(Number);
             const dateObj = new Date(y, m - 1, d);
             const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
             const label = `${y}년 ${m}월 ${d}일 (${weekNames[dateObj.getDay()]})`;
 
-            document.getElementById('selectedDateTitle').textContent = label;
+            const titleEl = document.getElementById('selectedDateTitle');
+            if (titleEl) titleEl.textContent = label;
+
             const bottomLabelEl = document.getElementById('bottomActionLabel');
             if (bottomLabelEl) bottomLabelEl.textContent = `${m}/${d}(${weekNames[dateObj.getDay()]}) 일정 등록`;
 
             const listEl = document.getElementById('selectedDateList');
+            if (!listEl) return;
+
             const items = [];
             const admin = isAdminMode();
 
-            // 현장 일정 (확정 및 예정)
             calendarEventsData.forEach(ev => {
-                if (catFilter !== 'ALL' && (ev.category || '') !== catFilter) return;
-                if (selectedTeam !== 'ALL' && ev.projectId && !allowedProjects.has(ev.projectId)) return;
+                if (!isEventMatchedByFilters(ev, allowedProjectIds)) return;
                 const s = ev.startDate || ev.date || '';
                 const e = ev.endDate || s;
                 if (s && dateStr >= s && dateStr <= e) {
@@ -1328,9 +1509,11 @@
             }
         }
 
-        function renderTentativeSection(monthKey, allowedProjects, selectedTeam) {
+        function renderTentativeSection(monthKey, allowedProjectIds) {
             const listEl = document.getElementById('tentativeList');
             const countEl = document.getElementById('tentativeCount');
+            if (!listEl || !countEl) return;
+
             const periodOrder = { '초 예정': 1, '중순 예정': 2, '하순 예정': 3, '월중 예정': 4 };
             const admin = isAdminMode();
 
@@ -1338,7 +1521,8 @@
                 .filter(ev => {
                     if (ev.scheduleType !== 'TENTATIVE') return false;
                     if ((ev.tentativeMonth || '') !== monthKey) return false;
-                    if (selectedTeam !== 'ALL' && ev.projectId && !allowedProjects.has(ev.projectId)) return false;
+                    if (allowedProjectIds !== null && (!ev.projectId || !allowedProjectIds.has(ev.projectId))) return false;
+                    if (appliedCategories.size > 0 && !appliedCategories.has(ev.category || '')) return false;
                     return true;
                 })
                 .sort((a, b) => (periodOrder[a.tentativePeriod] || 9) - (periodOrder[b.tentativePeriod] || 9));
@@ -1407,7 +1591,7 @@
             document.getElementById('viewDetailModal').classList.add('hidden');
         };
 
-        // 바텀시트 1: 일정 등록/수정 제어 (관리자 전용)
+        // 바텀시트 1: 일정 등록/수정 제어
         window.selectCategoryChip = function(cat) {
             document.getElementById('inputCategory').value = cat;
             document.querySelectorAll('.cat-chip').forEach(btn => {
@@ -1625,7 +1809,7 @@
             showToast('일정이 삭제되었습니다.');
         };
 
-        // 바텀시트 2: 쏠라포스 현장 및 협력업체 관리 (관리자 전용)
+        // 바텀시트 2: 쏠라포스 현장 및 협력업체 관리
         window.openProjectManager = function() {
             if (!isAdminMode()) return;
             renderProjectManagerList();
@@ -1687,7 +1871,7 @@
                 }
             } else {
                 projectsData = [newProj, ...projectsData];
-                updateConstructionTeamOptions();
+                syncTeamOptionsAndLabels();
                 renderProjectManagerList();
                 renderAll();
             }
@@ -1710,7 +1894,7 @@
                 }
             } else {
                 projectsData = projectsData.filter(p => p.id !== projId);
-                updateConstructionTeamOptions();
+                syncTeamOptionsAndLabels();
                 renderProjectManagerList();
                 renderAll();
             }
@@ -1744,7 +1928,7 @@
             applyTheme(false);
             applyRoleUI();
             initCalendarSwipe();
-            updateConstructionTeamOptions();
+            syncTeamOptionsAndLabels();
             renderAll();
             initRealtimeCloud();
         }
