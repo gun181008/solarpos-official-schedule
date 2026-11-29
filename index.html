@@ -3086,9 +3086,18 @@
                     ? (dow === 0 ? 'text-rose-500' : (dow === 6 ? 'text-blue-500' : 'text-slate-800 dark:text-zinc-200'))
                     : 'text-slate-400 dark:text-zinc-500 opacity-60';
 
-                const dotsHtml = dayEvents.slice(0, 6).map(ev => {
+                // '기타' 일정은 보라색 글자 배지로 표시하고, 나머지 일정은 기존 점(dot)으로 표시
+                const etcEvents = dayEvents.filter(ev => ev.category === '기타');
+                const dotEvents = dayEvents.filter(ev => ev.category !== '기타');
+
+                const dotsHtml = dotEvents.slice(0, 6).map(ev => {
                     const dotColor = getCategoryDotClass(ev.category);
                     return `<span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>`;
+                }).join('');
+
+                const etcLabelsHtml = etcEvents.slice(0, 2).map(ev => {
+                    const labelText = (ev.title || ev.projectName || '기타').trim();
+                    return `<div class="w-full px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-[9px] font-bold truncate leading-none">${escapeHtml(labelText)}</div>`;
                 }).join('');
 
                 return `<button type="button" onclick="selectDate('${cell.dateIso}')"
@@ -3097,9 +3106,8 @@
                         <span class="text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px]' : numColorClass}">${cell.dayNum}</span>
                         ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400">${dayEvents.length}</span>` : ''}
                     </div>
-                    <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                        ${dotsHtml}
-                    </div>
+                    ${dotsHtml ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">${dotsHtml}</div>` : ''}
+                    ${etcLabelsHtml ? `<div class="space-y-0.5 pt-0.5 w-full min-w-0">${etcLabelsHtml}</div>` : ''}
                 </button>`;
             }).join('');
         }
