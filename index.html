@@ -303,22 +303,28 @@
         html.dark .dark\:fill-white { fill: #ffffff; }
 
         .cal-cell {
+            position: relative;
             min-height: 58px;
             display: flex;
             flex-direction: column;
             align-items: stretch;
             justify-content: flex-start;
-            padding: 3px 3px;
+            padding: 4px 4px;
             border-right-width: 1px;
             border-bottom-width: 1px;
             transition: background-color 0.15s;
         }
         .cal-cell:nth-child(7n) { border-right-width: 0; }
-        .cal-cell.selected {
-            background-color: rgba(245, 158, 11, 0.12);
-            box-shadow: inset 0 0 0 1.5px #f59e0b;
+        .cal-cell.selected::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 0.65rem;
+            background-color: rgba(245, 158, 11, 0.11);
+            border: 1.5px solid #f59e0b;
+            pointer-events: none;
         }
-        html.dark .cal-cell.selected {
+        html.dark .cal-cell.selected::after {
             background-color: rgba(245, 158, 11, 0.18);
         }
 
@@ -515,16 +521,20 @@
 
         <!-- 이번 달 예정 일정 카드 -->
         <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between bg-slate-100 dark:bg-zinc-800">
-                <div class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-slate-900 dark:bg-zinc-100"></span>
-                    <h2 id="tentativeTitle" class="text-sm font-bold text-slate-900 dark:text-white">11월 예정 일정 (날짜 미정)</h2>
+            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-slate-100 dark:bg-zinc-800">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-slate-900 dark:bg-zinc-100 shrink-0"></span>
+                    <h2 id="tentativeTitle" class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">11월 예정 일정</h2>
+                    <span id="tentativeCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700 shrink-0">0건</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <span id="tentativeCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700">0건</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="btnAddTentative" onclick="openEventSheet(null, null, 'TENTATIVE')"
-                        class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold">
+                        class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11px] font-bold whitespace-nowrap">
                         + 예정 추가
+                    </button>
+                    <button type="button" id="btnToggleTentative" onclick="toggleTentativeSection()"
+                        class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold whitespace-nowrap">
+                        접기
                     </button>
                 </div>
             </div>
@@ -542,7 +552,7 @@
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">진행 중 현장 현황</h2>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="exportProjectsCSV()"
+                        <button type="button" onclick="exportProjectsCSV('ACTIVE')"
                             class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 text-[11px] font-semibold whitespace-nowrap">
                             CSV 저장
                         </button>
@@ -565,28 +575,12 @@
                     <p class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">현재 진행 중인 현장 총 규모</p>
                     <p id="activeTotalKwSummary" class="text-base font-bold text-emerald-700 dark:text-emerald-400">0 kW <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">(0개 현장)</span></p>
                 </div>
-                <div class="text-right shrink-0">
-                    <p class="text-[10px] font-semibold text-slate-400 dark:text-zinc-500">완료 현장 (제외)</p>
-                    <p id="completedSummaryText" class="text-xs font-bold text-slate-600 dark:text-zinc-300">0개 · 0 kW</p>
-                </div>
             </div>
 
             <div id="mainProjectsBody" class="hidden p-3 space-y-2.5">
-                <!-- 진행중 / 완료 현장 분리 탭 -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800">
-                    <button type="button" id="tabMainProjActive" onclick="setMainProjectStatusTab('ACTIVE')"
-                        class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
-                        진행 중 현장 (0)
-                    </button>
-                    <button type="button" id="tabMainProjCompleted" onclick="setMainProjectStatusTab('COMPLETED')"
-                        class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400">
-                        완료된 현장 (0)
-                    </button>
-                </div>
-
                 <div class="flex items-center gap-1.5">
                     <input type="text" id="mainProjectSearchInput" oninput="renderMainProjectsList()"
-                        placeholder="현장명, 협력업체, 현장주소 검색..."
+                        placeholder="진행 중 현장명, 협력업체, 현장주소 검색..."
                         class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-zinc-100">
                     <button type="button" onclick="clearMainProjectSearch()"
                         class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold shrink-0">
@@ -594,6 +588,63 @@
                     </button>
                 </div>
                 <div id="mainProjectsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- 완료된 현장 월별 실적 카드 (별도 분리) -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">완료 현장 월별 실적</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="exportProjectsCSV('COMPLETED')"
+                            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 text-[11px] font-semibold whitespace-nowrap">
+                            CSV 저장
+                        </button>
+                        <button type="button" id="btnToggleCompletedMonths" onclick="toggleCompletedMonthsExpand()"
+                            class="hidden px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-[11px] font-bold whitespace-nowrap">
+                            펼치기
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="completedTotalKwHeaderBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 whitespace-nowrap">누적 완료 0kW</span>
+                    <span id="completedProjectsCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700 whitespace-nowrap">총 0개 완료</span>
+                </div>
+            </div>
+
+            <!-- 바둑판(그리드) 형태 연도·월별 완료 실적 요약 타일 (기본 최신 2개월, 펼치기 시 전체 월 표시) -->
+            <div class="p-3 bg-sky-50/40 dark:bg-sky-950/20 border-b border-slate-100 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-zinc-400">월별 완료 실적 (타일 선택 시 현장 내역 확인)</span>
+                    <span id="completedMonthTileHint" class="text-[10px] font-semibold text-sky-600 dark:text-sky-400">최신순</span>
+                </div>
+                <div id="completedMonthTilesGrid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <div id="completedProjectsBody" class="hidden p-3 space-y-2.5">
+                <!-- 선택된 완료월 헤더 + 검색 바 -->
+                <div class="flex items-center gap-1.5">
+                    <select id="completedMonthFilterSelect" onchange="renderCompletedProjectsList()"
+                        class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-bold text-slate-800 dark:text-zinc-100 shrink-0">
+                        <option value="ALL">전체 완료월</option>
+                    </select>
+                    <input type="text" id="completedProjectSearchInput" oninput="renderCompletedProjectsList()"
+                        placeholder="완료 현장명, 협력업체, 주소 검색..."
+                        class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-zinc-100">
+                </div>
+
+                <!-- 선택된 완료월 요약 박스 -->
+                <div id="selectedCompletedMonthBanner" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-between text-xs">
+                    <span id="selectedCompletedMonthLabel" class="font-bold text-slate-700 dark:text-zinc-200">전체 완료월 합계</span>
+                    <span id="selectedCompletedMonthKw" class="font-bold text-sky-700 dark:text-sky-300">0 kW (0개)</span>
+                </div>
+
+                <!-- 연도·월별로 그룹화된 완료 현장 목록 -->
+                <div id="completedProjectsList" class="space-y-3 max-h-60 overflow-y-auto"></div>
             </div>
         </section>
 
@@ -776,6 +827,12 @@
                     </div>
                 </div>
 
+                <div id="tentativeFields" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">예정 월 선택 <span class="text-rose-500">*</span></label>
+                    <input type="month" id="inputTentativeMonth"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
+                </div>
+
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">세부 내용</label>
@@ -841,12 +898,17 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">진행 상태</label>
-                            <select id="newProjStatus"
+                            <select id="newProjStatus" onchange="toggleProjectCompletedMonthRow('new')"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
                                 <option value="ACTIVE" selected>진행중</option>
                                 <option value="COMPLETED">완료</option>
                             </select>
                         </div>
+                    </div>
+                    <div id="newProjCompletedMonthRow" class="hidden">
+                        <label class="block text-[11px] font-bold text-sky-700 dark:text-sky-300 mb-1">완료 연도 · 월 <span class="text-rose-500">*</span></label>
+                        <input type="month" id="newProjCompletedMonth"
+                            class="w-full px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-white dark:bg-zinc-900 text-xs font-bold">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
@@ -891,12 +953,17 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-300 mb-1">진행 상태</label>
-                            <select id="editProjStatus"
+                            <select id="editProjStatus" onchange="toggleProjectCompletedMonthRow('edit')"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold">
                                 <option value="ACTIVE">진행중</option>
                                 <option value="COMPLETED">완료</option>
                             </select>
                         </div>
+                    </div>
+                    <div id="editProjCompletedMonthRow" class="hidden">
+                        <label class="block text-[11px] font-bold text-sky-700 dark:text-sky-300 mb-1">완료 연도 · 월 <span class="text-rose-500">*</span></label>
+                        <input type="month" id="editProjCompletedMonth"
+                            class="w-full px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-white dark:bg-zinc-900 text-xs font-bold">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
@@ -949,8 +1016,74 @@
         </div>
     </div>
 
+    <!-- 현장 완료 연도/월 선택 빠른 처리 모달 -->
+    <div id="completeMonthModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60" onclick="closeCompleteMonthModal()"></div>
+        <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-zinc-900 rounded-t-3xl border-t border-slate-200 dark:border-zinc-800 shadow-lg animate-sheet">
+            <form onsubmit="confirmCompleteMonthSubmit(event)" class="p-4 space-y-3.5 bottom-bar">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">현장 완료 연도 · 월 지정</h3>
+                    </div>
+                    <button type="button" onclick="closeCompleteMonthModal()" class="p-1.5 rounded-lg text-slate-400">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <input type="hidden" id="completeModalProjId">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-1">
+                    <p id="completeModalProjName" class="text-sm font-bold text-slate-900 dark:text-white">현장명</p>
+                    <p id="completeModalProjMeta" class="text-xs text-slate-500 dark:text-zinc-400">협력업체 · 규모</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">어느 연도 · 몇 월 완료로 분류할까요?</label>
+                    <input type="month" id="completeModalMonthInput" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-bold">
+                </div>
+                <div class="pt-1 flex items-center gap-2">
+                    <button type="button" onclick="closeCompleteMonthModal()"
+                        class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-sm font-semibold">
+                        취소
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-3 rounded-xl bg-sky-500 text-white text-sm font-bold shadow-sm">
+                        완료 처리 저장
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 토스트 알림 -->
     <div id="toastBox" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+    <!-- 앱 종료 확인 팝업 모달 (취소 / 종료) -->
+    <div id="exitConfirmModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60" onclick="cancelExitApp()"></div>
+        <div class="relative w-full max-w-xs rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-lg p-5 space-y-4">
+            <div class="space-y-1.5 text-center">
+                <div class="mx-auto w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">앱을 종료하시겠습니까?</h3>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">쏠라포스 현장 캘린더를 종료합니다.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="cancelExitApp()"
+                    class="py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold">
+                    취소
+                </button>
+                <button type="button" onclick="confirmExitApp()"
+                    class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold shadow-sm">
+                    종료
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 쏠라포스 현장 일정 관리 및 실시간 클라우드 동기화 로직 -->
     <script type="module">
@@ -983,9 +1116,10 @@
         let projectsData = [];
         let calendarEventsData = [];
         let isSeeded = false;
-        let mainProjectStatusTab = 'ACTIVE';
         let managerProjectStatusTab = 'ACTIVE';
-
+        let completeModalReturnToDetail = false;
+        let selectedCompletedMonthTile = 'ALL';
+        let completedMonthsExpanded = false;
         // 확정 적용된 다중 선택 필터 상태 (빈 Set = 전체 표시)
         let appliedTeams = new Set();
         let appliedCategories = new Set();
@@ -1176,6 +1310,7 @@
             const projNotes = proj?.notes || '';
             const capacityText = formatCapacityKw(proj?.capacityKw);
             const isCompleted = proj?.status === 'COMPLETED';
+            const completedMonthLabel = isCompleted ? formatCompletedMonthLabel(getProjectCompletedMonth(proj)) : '';
 
             const dateText = ev.scheduleType === 'TENTATIVE'
                 ? `${ev.tentativeMonth || currentYear + '-' + String(currentMonth + 1).padStart(2, '0')} (${ev.tentativePeriod || '날짜 미정'})`
@@ -1190,7 +1325,7 @@
                         ${capacityText ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">${escapeHtml(capacityText)}</span>` : ''}
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${isCompleted
                             ? 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800'}">${isCompleted ? '종료 현장' : '진행중'}</span>
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800'}">${isCompleted ? `${escapeHtml(completedMonthLabel)} 완료` : '진행중'}</span>
                         ${ev.scheduleType === 'TENTATIVE' ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">예정</span>' : ''}
                     </div>
                     <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName)}</p>
@@ -1873,6 +2008,7 @@
             renderSelectedDatePanel();
             renderTentativePanel();
             renderMainProjectsList();
+            renderCompletedProjectsList();
             updateBottomBarLabel();
         }
 
@@ -1884,6 +2020,43 @@
             bodyEl.classList.toggle('hidden', !willShow);
             btnEl.textContent = willShow ? '접기' : '펼치기';
             if (willShow) renderMainProjectsList();
+        }
+
+        function toggleCompletedProjectsSection() {
+            const bodyEl = document.getElementById('completedProjectsBody');
+            const btnEl = document.getElementById('btnToggleCompletedProjects');
+            if (!bodyEl || !btnEl) return;
+            const willShow = bodyEl.classList.contains('hidden');
+            bodyEl.classList.toggle('hidden', !willShow);
+            btnEl.textContent = willShow ? '접기' : '펼치기';
+            if (willShow) renderCompletedProjectsList();
+        }
+
+        function toggleCompletedMonthsExpand() {
+            completedMonthsExpanded = !completedMonthsExpanded;
+            renderCompletedProjectsList();
+        }
+
+        function selectCompletedMonthTile(ym) {
+            const bodyEl = document.getElementById('completedProjectsBody');
+            const monthSelectEl = document.getElementById('completedMonthFilterSelect');
+            const isCurrentlyOpen = bodyEl && !bodyEl.classList.contains('hidden');
+
+            // 이미 선택된 같은 월 타일을 다시 누르면 해당 월 상세 내역 접기
+            if (isCurrentlyOpen && selectedCompletedMonthTile === ym) {
+                bodyEl.classList.add('hidden');
+                selectedCompletedMonthTile = 'ALL';
+                renderCompletedProjectsList();
+                return;
+            }
+
+            selectedCompletedMonthTile = ym;
+            if (monthSelectEl) monthSelectEl.value = ym;
+            if (bodyEl) bodyEl.classList.remove('hidden');
+            renderCompletedProjectsList();
+            if (bodyEl) {
+                bodyEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function getProjectKw(proj) {
@@ -1910,9 +2083,42 @@
             return proj && proj.status === 'COMPLETED';
         }
 
-        function setMainProjectStatusTab(status) {
-            mainProjectStatusTab = status === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
-            renderMainProjectsList();
+        function getCurrentYearMonthStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getProjectCompletedMonth(proj) {
+            if (!proj) return getCurrentYearMonthStr();
+            if (proj.completedMonth && /^\d{4}-\d{2}$/.test(proj.completedMonth)) {
+                return proj.completedMonth;
+            }
+            const ts = proj.updatedAt || proj.createdAt;
+            if (ts) {
+                const d = new Date(ts);
+                if (!isNaN(d.getTime())) {
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                }
+            }
+            return getCurrentYearMonthStr();
+        }
+
+        function formatCompletedMonthLabel(ym) {
+            if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return '연월 미지정';
+            const [y, m] = ym.split('-');
+            return `${y}년 ${Number(m)}월`;
+        }
+
+        function toggleProjectCompletedMonthRow(prefix) {
+            const statusEl = document.getElementById(prefix === 'edit' ? 'editProjStatus' : 'newProjStatus');
+            const rowEl = document.getElementById(prefix === 'edit' ? 'editProjCompletedMonthRow' : 'newProjCompletedMonthRow');
+            const inputEl = document.getElementById(prefix === 'edit' ? 'editProjCompletedMonth' : 'newProjCompletedMonth');
+            if (!statusEl || !rowEl) return;
+            const isCompleted = statusEl.value === 'COMPLETED';
+            rowEl.classList.toggle('hidden', !isCompleted);
+            if (isCompleted && inputEl && !inputEl.value) {
+                inputEl.value = getCurrentYearMonthStr();
+            }
         }
 
         function setManagerProjectStatusTab(status) {
@@ -1930,9 +2136,6 @@
             const countBadge = document.getElementById('mainProjectsCountBadge');
             const kwHeaderBadge = document.getElementById('activeTotalKwHeaderBadge');
             const kwSummaryEl = document.getElementById('activeTotalKwSummary');
-            const completedSummaryEl = document.getElementById('completedSummaryText');
-            const tabActiveBtn = document.getElementById('tabMainProjActive');
-            const tabCompletedBtn = document.getElementById('tabMainProjCompleted');
             const listEl = document.getElementById('mainProjectsList');
             const searchInput = document.getElementById('mainProjectSearchInput');
             if (!listEl) return;
@@ -1942,10 +2145,7 @@
             );
 
             const activeProjectsAll = teamFilteredAll.filter(p => !isProjectCompleted(p));
-            const completedProjectsAll = teamFilteredAll.filter(p => isProjectCompleted(p));
-
             const totalActiveKw = activeProjectsAll.reduce((sum, p) => sum + getProjectKw(p), 0);
-            const totalCompletedKw = completedProjectsAll.reduce((sum, p) => sum + getProjectKw(p), 0);
 
             if (kwHeaderBadge) {
                 kwHeaderBadge.textContent = `진행 ${formatKwValue(totalActiveKw)} kW`;
@@ -1956,28 +2156,9 @@
             if (kwSummaryEl) {
                 kwSummaryEl.innerHTML = `${formatKwValue(totalActiveKw)} kW <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400">(${activeProjectsAll.length}개 현장)</span>`;
             }
-            if (completedSummaryEl) {
-                completedSummaryEl.textContent = `${completedProjectsAll.length}개 · ${formatKwValue(totalCompletedKw)} kW`;
-            }
-
-            if (tabActiveBtn && tabCompletedBtn) {
-                const activeCountKw = `${activeProjectsAll.length}개 · ${formatKwValue(totalActiveKw)}kW`;
-                const compCountKw = `${completedProjectsAll.length}개 · ${formatKwValue(totalCompletedKw)}kW`;
-                tabActiveBtn.textContent = `진행 중 (${activeCountKw})`;
-                tabCompletedBtn.textContent = `완료 현장 (${compCountKw})`;
-
-                if (mainProjectStatusTab === 'ACTIVE') {
-                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
-                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
-                } else {
-                    tabCompletedBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm';
-                    tabActiveBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
-                }
-            }
 
             const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
-            const targetPool = mainProjectStatusTab === 'COMPLETED' ? completedProjectsAll : activeProjectsAll;
-            const filtered = targetPool.filter(p => {
+            const filtered = activeProjectsAll.filter(p => {
                 if (!keyword) return true;
                 return (
                     (p.name || '').toLowerCase().includes(keyword) ||
@@ -1989,33 +2170,197 @@
             });
 
             if (filtered.length === 0) {
-                const emptyText = mainProjectStatusTab === 'COMPLETED'
-                    ? '완료된 현장이 없습니다.'
-                    : '진행 중인 현장이 없습니다.';
-                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">${emptyText}</div>`;
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">진행 중인 현장이 없습니다.</div>`;
                 return;
             }
 
             const isAdmin = accessMode === 'admin';
             listEl.innerHTML = filtered.map(p => {
                 const kwVal = getProjectKw(p);
-                const completed = isProjectCompleted(p);
-                return `<div onclick="openProjectDetailModal('${p.id}')" class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 ${completed ? 'bg-slate-100/70 dark:bg-zinc-800/30 opacity-75' : 'bg-slate-50/70 dark:bg-zinc-800/60'} flex items-start justify-between gap-2 cursor-pointer">
+                return `<div onclick="openProjectDetailModal('${p.id}')" class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 flex items-start justify-between gap-2 cursor-pointer">
                 <div class="min-w-0 space-y-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
                         ${kwVal > 0 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 shrink-0">${formatKwValue(kwVal)} kW</span>` : ''}
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'}">${completed ? '완료' : '진행중'}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">진행중</span>
                     </div>
                     <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
                     ${p.address ? `<p class="text-[11px] text-slate-600 dark:text-zinc-300 truncate">${escapeHtml(p.address)}</p>` : ''}
                     ${p.notes ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 whitespace-pre-wrap">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
-                ${isAdmin ? `<button type="button" onclick="event.stopPropagation(); openEditProjectFromMain('${p.id}')"
-                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shrink-0">
-                    수정
-                </button>` : ''}
+                ${isAdmin ? `<div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); openCompleteMonthModal('${p.id}', false)"
+                        class="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
+                        완료처리
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); openEditProjectFromMain('${p.id}')"
+                        class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold">
+                        수정
+                    </button>
+                </div>` : ''}
             </div>`;
+            }).join('');
+        }
+
+        function renderCompletedProjectsList() {
+            const kwHeaderBadge = document.getElementById('completedTotalKwHeaderBadge');
+            const countBadge = document.getElementById('completedProjectsCountBadge');
+            const toggleMonthsBtn = document.getElementById('btnToggleCompletedMonths');
+            const tileHintEl = document.getElementById('completedMonthTileHint');
+            const tilesGridEl = document.getElementById('completedMonthTilesGrid');
+            const bodyEl = document.getElementById('completedProjectsBody');
+            const monthSelectEl = document.getElementById('completedMonthFilterSelect');
+            const searchInput = document.getElementById('completedProjectSearchInput');
+            const selMonthLabelEl = document.getElementById('selectedCompletedMonthLabel');
+            const selMonthKwEl = document.getElementById('selectedCompletedMonthKw');
+            const listEl = document.getElementById('completedProjectsList');
+            if (!listEl) return;
+
+            const teamFilteredAll = projectsData.filter(p =>
+                appliedTeams.size === 0 || appliedTeams.has(p.constructionTeam || '쏠라포스')
+            );
+            const completedAll = teamFilteredAll.filter(p => isProjectCompleted(p));
+            const totalCompletedKw = completedAll.reduce((sum, p) => sum + getProjectKw(p), 0);
+
+            if (kwHeaderBadge) kwHeaderBadge.textContent = `누적 완료 ${formatKwValue(totalCompletedKw)} kW`;
+            if (countBadge) countBadge.textContent = `총 ${completedAll.length}개 완료`;
+
+            // 완료월 목록 최신순 추출
+            const monthGroupsMap = new Map();
+            completedAll.forEach(p => {
+                const ym = getProjectCompletedMonth(p);
+                if (!monthGroupsMap.has(ym)) monthGroupsMap.set(ym, []);
+                monthGroupsMap.get(ym).push(p);
+            });
+            const sortedMonths = [...monthGroupsMap.keys()].sort((a, b) => b.localeCompare(a));
+
+            // 드롭다운 옵션 동기화
+            const prevSelectedMonth = monthSelectEl ? monthSelectEl.value : 'ALL';
+            if (monthSelectEl) {
+                monthSelectEl.innerHTML = `<option value="ALL">전체 완료월 (${sortedMonths.length}개월)</option>` +
+                    sortedMonths.map(ym => {
+                        const items = monthGroupsMap.get(ym) || [];
+                        const mKw = items.reduce((sum, p) => sum + getProjectKw(p), 0);
+                        return `<option value="${escapeAttr(ym)}">${escapeHtml(formatCompletedMonthLabel(ym))} (${formatKwValue(mKw)}kW · ${items.length}개)</option>`;
+                    }).join('');
+                monthSelectEl.value = (prevSelectedMonth !== 'ALL' && sortedMonths.includes(prevSelectedMonth))
+                    ? prevSelectedMonth
+                    : 'ALL';
+            }
+
+            const selectedMonth = monthSelectEl ? monthSelectEl.value : 'ALL';
+            selectedCompletedMonthTile = selectedMonth;
+            const isBodyOpen = bodyEl && !bodyEl.classList.contains('hidden');
+
+            // 2개월 초과 시에만 '펼치기 / 접기' 버튼 표시 (기본 최신 2달만 표시, 펼치면 전체 월 표시)
+            if (toggleMonthsBtn) {
+                if (sortedMonths.length > 2) {
+                    toggleMonthsBtn.classList.remove('hidden');
+                    toggleMonthsBtn.textContent = completedMonthsExpanded ? '접기' : `펼치기 (${sortedMonths.length}개월)`;
+                } else {
+                    toggleMonthsBtn.classList.add('hidden');
+                    completedMonthsExpanded = false;
+                }
+            }
+            if (tileHintEl) {
+                tileHintEl.textContent = sortedMonths.length > 2
+                    ? (completedMonthsExpanded ? `전체 ${sortedMonths.length}개월` : `최신 2개월 / 전체 ${sortedMonths.length}개월`)
+                    : '최신순';
+            }
+
+            const visibleTileMonths = completedMonthsExpanded ? sortedMonths : sortedMonths.slice(0, 2);
+
+            // 연도·월별 바둑판(2열 그리드) 타일 렌더링
+            if (tilesGridEl) {
+                if (visibleTileMonths.length === 0) {
+                    tilesGridEl.innerHTML = `<div class="col-span-2 py-4 text-center text-xs text-slate-400 dark:text-zinc-500">완료된 현장이 없습니다.</div>`;
+                } else {
+                    tilesGridEl.innerHTML = visibleTileMonths.map(ym => {
+                        const items = monthGroupsMap.get(ym) || [];
+                        const mKw = items.reduce((sum, p) => sum + getProjectKw(p), 0);
+                        const isTileActive = isBodyOpen && selectedMonth === ym;
+                        const tileCardClass = isTileActive
+                            ? 'p-3 rounded-2xl border border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-left shadow-sm space-y-1.5 transition'
+                            : 'p-3 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-left shadow-sm space-y-1.5 transition';
+                        return `<button type="button" onclick="selectCompletedMonthTile('${escapeAttr(ym)}')" class="${tileCardClass}">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-bold text-slate-800 dark:text-zinc-100">${escapeHtml(formatCompletedMonthLabel(ym))}</span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isTileActive ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'}">${items.length}개 현장</span>
+                            </div>
+                            <p class="text-base font-bold text-sky-700 dark:text-sky-300 leading-none">${formatKwValue(mKw)} <span class="text-xs font-semibold">kW</span></p>
+                        </button>`;
+                    }).join('');
+                }
+            }
+
+            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+            const filtered = completedAll.filter(p => {
+                const ym = getProjectCompletedMonth(p);
+                if (selectedMonth !== 'ALL' && ym !== selectedMonth) return false;
+                if (!keyword) return true;
+                return (
+                    (p.name || '').toLowerCase().includes(keyword) ||
+                    (p.constructionTeam || '').toLowerCase().includes(keyword) ||
+                    (p.address || '').toLowerCase().includes(keyword) ||
+                    (p.notes || '').toLowerCase().includes(keyword) ||
+                    formatCompletedMonthLabel(ym).includes(keyword) ||
+                    String(getProjectKw(p)).includes(keyword)
+                );
+            });
+
+            const filteredKw = filtered.reduce((sum, p) => sum + getProjectKw(p), 0);
+            if (selMonthLabelEl && selMonthKwEl) {
+                selMonthLabelEl.textContent = selectedMonth === 'ALL'
+                    ? '전체 완료월 누적 실적'
+                    : `${formatCompletedMonthLabel(selectedMonth)} 완료 실적`;
+                selMonthKwEl.textContent = `${formatKwValue(filteredKw)} kW (${filtered.length}개 현장)`;
+            }
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">해당 조건의 완료된 현장이 없습니다.</div>`;
+                return;
+            }
+
+            // 연도·월별로 그룹 묶어서 월별 합계 kW와 현장 리스트 함께 표시
+            const grouped = new Map();
+            filtered.forEach(p => {
+                const ym = getProjectCompletedMonth(p);
+                if (!grouped.has(ym)) grouped.set(ym, []);
+                grouped.get(ym).push(p);
+            });
+            const groupKeys = [...grouped.keys()].sort((a, b) => b.localeCompare(a));
+            const isAdmin = accessMode === 'admin';
+
+            listEl.innerHTML = groupKeys.map(ym => {
+                const items = grouped.get(ym) || [];
+                const groupKw = items.reduce((sum, p) => sum + getProjectKw(p), 0);
+                const cardsHtml = items.map(p => {
+                    const kwVal = getProjectKw(p);
+                    return `<div onclick="openProjectDetailModal('${p.id}')" class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 flex items-start justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
+                                ${kwVal > 0 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shrink-0">${formatKwValue(kwVal)} kW</span>` : ''}
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 shrink-0">${escapeHtml(formatCompletedMonthLabel(ym))} 완료</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
+                            ${p.address ? `<p class="text-[11px] text-slate-600 dark:text-zinc-300 truncate">${escapeHtml(p.address)}</p>` : ''}
+                        </div>
+                        ${isAdmin ? `<button type="button" onclick="event.stopPropagation(); openEditProjectFromMain('${p.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shrink-0">
+                            수정
+                        </button>` : ''}
+                    </div>`;
+                }).join('');
+
+                return `<div class="space-y-1.5">
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800">
+                        <span class="text-xs font-bold text-sky-700 dark:text-sky-300">${escapeHtml(formatCompletedMonthLabel(ym))} 완료</span>
+                        <span class="text-xs font-bold text-slate-900 dark:text-white">${formatKwValue(groupKw)} kW · ${items.length}개 현장</span>
+                    </div>
+                    <div class="space-y-1.5">${cardsHtml}</div>
+                </div>`;
             }).join('');
         }
 
@@ -2025,6 +2370,7 @@
 
             const kwVal = getProjectKw(proj);
             const completed = isProjectCompleted(proj);
+            const completedMonthLabel = completed ? formatCompletedMonthLabel(getProjectCompletedMonth(proj)) : '';
             const isAdmin = accessMode === 'admin';
             const relatedEvents = calendarEventsData
                 .filter(ev => ev.projectId === proj.id || ev.projectName === proj.name)
@@ -2039,7 +2385,7 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(proj.constructionTeam || '쏠라포스')}</span>
                         ${kwVal > 0 ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">${formatKwValue(kwVal)} kW</span>` : ''}
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'}">${completed ? '완료 현장' : '진행중'}</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'}">${completed ? `${escapeHtml(completedMonthLabel)} 완료` : '진행중'}</span>
                     </div>
                     <h4 class="text-base font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(proj.name)}</h4>
                 </div>
@@ -2090,7 +2436,7 @@
             if (isAdmin) {
                 actionsEl.innerHTML = `
                     <button type="button" onclick="toggleProjectStatusFromDetail('${proj.id}')"
-                        class="px-3.5 py-3 rounded-xl ${completed ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'} text-xs font-bold shrink-0">
+                        class="px-3.5 py-3 rounded-xl ${completed ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800'} text-xs font-bold shrink-0">
                         ${completed ? '진행 전환' : '완료 처리'}
                     </button>
                     <button type="button" onclick="closeProjectDetailModal(); openEditProjectFromMain('${proj.id}')"
@@ -2120,349 +2466,13 @@
         }
 
         async function toggleProjectStatusFromDetail(projId) {
-            await toggleProjectStatusQuick(projId);
-            openProjectDetailModal(projId);
-        }
-
-        function copyTextWithToast(text, successMsg) {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            temp.style.position = 'fixed';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            temp.select();
-            temp.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast(successMsg || '복사되었습니다.');
-            } catch (e) {
-                showToast('복사에 실패했습니다.');
-            }
-            document.body.removeChild(temp);
-        }
-
-        function openEditProjectFromMain(projId) {
-            if (accessMode !== 'admin') return;
-            openProjectManager();
-            startEditProject(projId);
-        }
-
-        function renderCalendar() {
-            const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
-            document.getElementById('monthTitle').textContent = `${currentYear}년 ${monthNames[currentMonth]}`;
-
-            const grid = document.getElementById('calendarGrid');
-            grid.innerHTML = '';
-
-            const firstDay = new Date(currentYear, currentMonth, 1);
-            const startWeekday = firstDay.getDay();
-            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-            const prevMonthLastDay = new Date(currentYear, currentMonth, 0).getDate();
-            const todayStr = formatDateISO(new Date());
-
-            const filteredEvents = getFilteredEvents().filter(ev => ev.scheduleType !== 'TENTATIVE');
-
-            const cells = [];
-            for (let i = startWeekday - 1; i >= 0; i--) {
-                const d = prevMonthLastDay - i;
-                const prevM = currentMonth === 0 ? 11 : currentMonth - 1;
-                const prevY = currentMonth === 0 ? currentYear - 1 : currentYear;
-                cells.push({ year: prevY, month: prevM, day: d, isCurrentMonth: false });
-            }
-            for (let d = 1; d <= daysInMonth; d++) {
-                cells.push({ year: currentYear, month: currentMonth, day: d, isCurrentMonth: true });
-            }
-            const remaining = (7 - (cells.length % 7)) % 7;
-            for (let d = 1; d <= remaining; d++) {
-                const nextM = currentMonth === 11 ? 0 : currentMonth + 1;
-                const nextY = currentMonth === 11 ? currentYear + 1 : currentYear;
-                cells.push({ year: nextY, month: nextM, day: d, isCurrentMonth: false });
-            }
-
-            cells.forEach((cell, idx) => {
-                const dateStr = `${cell.year}-${String(cell.month + 1).padStart(2, '0')}-${String(cell.day).padStart(2, '0')}`;
-                const dayOfWeek = idx % 7;
-                const isToday = dateStr === todayStr;
-                const isSelected = dateStr === selectedDateStr;
-                const dayEvents = filteredEvents.filter(ev => dateStr >= ev.startDate && dateStr <= ev.endDate);
-
-                const cellDiv = document.createElement('button');
-                cellDiv.type = 'button';
-                cellDiv.onclick = () => selectDate(dateStr);
-                cellDiv.className = `cal-cell text-left border-slate-100 dark:border-zinc-800 ${cell.isCurrentMonth ? '' : 'opacity-60'} ${isSelected ? 'selected' : ''}`;
-
-                let dateColorClass = 'text-slate-800 dark:text-zinc-200';
-                if (dayOfWeek === 0) dateColorClass = 'text-rose-500';
-                else if (dayOfWeek === 6) dateColorClass = 'text-blue-500';
-
-                const numBadge = isToday
-                    ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold">${cell.day}</span>`
-                    : `<span class="text-xs font-bold ${dateColorClass} px-0.5">${cell.day}</span>`;
-
-                // 일정 구분별 건수 집계 ('기타' 제외) 후 색상 동그라미 + 숫자 뱃지로 표시
-                const categoryCountMap = new Map();
-                const etcEvents = [];
-                dayEvents.forEach(ev => {
-                    const cat = ev.category || '기타';
-                    if (cat === '기타') {
-                        etcEvents.push(ev);
-                    } else {
-                        categoryCountMap.set(cat, (categoryCountMap.get(cat) || 0) + 1);
-                    }
-                });
-
-                const nonEtcCategories = eventCategoriesList.filter(cat => cat !== '기타');
-                const orderedCategories = [
-                    ...nonEtcCategories.filter(cat => categoryCountMap.has(cat)),
-                    ...[...categoryCountMap.keys()].filter(cat => !nonEtcCategories.includes(cat))
-                ];
-
-                // 각 일정 구분(미팅·실측·시공·AS)별로 한 줄씩 분리하고, 같은 색상 동그라미끼리 간격을 두고 배치
-                const previewItems = orderedCategories.map(cat => {
-                    const count = categoryCountMap.get(cat);
-                    const dotClass = getCategoryDotClass(cat);
-                    const dotsHtml = Array.from({ length: count }, () =>
-                        `<span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>`
-                    ).join('');
-                    return `<div title="${escapeAttr(cat)} ${count}건" class="flex flex-wrap items-center gap-1">${dotsHtml}</div>`;
-                }).join('');
-
-                const etcDotClass = getCategoryDotClass('기타');
-                const etcPreviewItems = etcEvents.map(ev => {
-                    const labelText = ev.projectName || ev.title || '기타';
-                    return `<div title="${escapeAttr(labelText)}" class="w-full min-w-0 flex items-center gap-1 px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/50 text-[10px] font-bold text-purple-700 dark:text-purple-300 leading-tight">
-                        <span class="w-1.5 h-1.5 rounded-full ${etcDotClass} shrink-0"></span>
-                        <span class="truncate">${escapeHtml(labelText)}</span>
-                    </div>`;
-                }).join('');
-
-                cellDiv.innerHTML = `
-                    <div class="flex items-center justify-between mb-1">
-                        ${numBadge}
-                        ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400 dark:text-zinc-500">${dayEvents.length}</span>` : ''}
-                    </div>
-                    ${previewItems ? `<div class="space-y-1 px-0.5">${previewItems}</div>` : ''}
-                    ${etcPreviewItems ? `<div class="mt-1 space-y-0.5 w-full min-w-0">${etcPreviewItems}</div>` : ''}
-                `;
-                grid.appendChild(cellDiv);
-            });
-        }
-
-        function renderSelectedDatePanel() {
-            const [y, m, d] = selectedDateStr.split('-').map(Number);
-            const dateObj = new Date(y, m - 1, d);
-            const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
-            document.getElementById('selectedDateTitle').textContent = `${y}년 ${m}월 ${d}일 (${weekNames[dateObj.getDay()]})`;
-
-            const listEl = document.getElementById('selectedDateList');
-            const dayEvents = getFilteredEvents().filter(ev => ev.scheduleType !== 'TENTATIVE' && selectedDateStr >= ev.startDate && selectedDateStr <= ev.endDate);
-
-            if (dayEvents.length === 0) {
-                listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 dark:text-zinc-500">
-                    등록된 일정이 없습니다.${accessMode === 'admin' ? ' 하단 <strong>일정 등록</strong> 버튼을 눌러 추가하세요.' : ''}
-                </div>`;
-                return;
-            }
-
-            listEl.innerHTML = dayEvents.map(ev => renderEventCardHTML(ev)).join('');
-        }
-
-        function renderTentativePanel() {
-            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            document.getElementById('tentativeTitle').textContent = `${currentMonth + 1}월 예정 일정 (날짜 미정)`;
-
-            const tentativeEvents = getFilteredEvents().filter(ev => {
-                if (ev.scheduleType !== 'TENTATIVE') return false;
-                if (ev.tentativeMonth) return ev.tentativeMonth === monthKey;
-                return ev.startDate && ev.startDate.startsWith(monthKey);
-            });
-
-            document.getElementById('tentativeCount').textContent = `${tentativeEvents.length}건`;
-            const listEl = document.getElementById('tentativeList');
-
-            if (tentativeEvents.length === 0) {
-                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">이번 달 날짜 미정 예정 일정이 없습니다.</div>`;
-                return;
-            }
-
-            listEl.innerHTML = tentativeEvents.map(ev => renderEventCardHTML(ev)).join('');
-        }
-
-        function renderEventCardHTML(ev) {
-            const proj = projectsData.find(p => p.id === ev.projectId);
-            const teamName = proj?.constructionTeam || '쏠라포스';
-            const addressText = proj?.address || '';
-            const periodText = ev.scheduleType === 'TENTATIVE'
-                ? (ev.tentativePeriod || '날짜 미정')
-                : (ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`);
-            const isAdmin = accessMode === 'admin';
-            const clickAttr = isAdmin ? `onclick="openEventSheet('${ev.id}')"` : `onclick="openViewDetailModal('${ev.id}')"`;
-
-            return `<div ${clickAttr} class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 transition cursor-pointer space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 truncate">${escapeHtml(teamName)}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">${escapeHtml(periodText)}</span>
-                        ${isAdmin ? `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold text-amber-600 dark:text-amber-400">수정</span>` : ''}
-                    </div>
-                </div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(ev.projectName)}</div>
-                ${ev.title ? `<div class="text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">${escapeHtml(ev.title)}</div>` : ''}
-                ${(ev.observer || addressText) ? `<div class="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between gap-2 pt-0.5">
-                    <span class="truncate">${escapeHtml(addressText)}</span>
-                    <span class="shrink-0 font-semibold">${escapeHtml(ev.observer || '')}</span>
-                </div>` : ''}
-            </div>`;
-        }
-
-        function selectDate(dateStr) {
-            selectedDateStr = dateStr;
-            const [y, m] = dateStr.split('-').map(Number);
-            if (y !== currentYear || (m - 1) !== currentMonth) {
-                currentYear = y;
-                currentMonth = m - 1;
-            }
-            syncSelectedDateGlobals();
-            renderAll();
-        }
-
-        function changeMonth(delta) {
-            currentMonth += delta;
-            if (currentMonth < 0) {
-                currentMonth = 11;
-                currentYear--;
-            } else if (currentMonth > 11) {
-                currentMonth = 0;
-                currentYear++;
-            }
-            const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
-            const curDay = Math.min(Number(selectedDateStr.split('-')[2] || 1), maxDay);
-            selectedDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(curDay).padStart(2, '0')}`;
-            syncSelectedDateGlobals();
-            renderAll();
-        }
-
-        function goToday() {
-            const t = new Date();
-            currentYear = t.getFullYear();
-            currentMonth = t.getMonth();
-            selectedDateStr = formatDateISO(t);
-            syncSelectedDateGlobals();
-            renderAll();
-        }
-
-        function updateBottomBarLabel() {
-            const label = document.getElementById('bottomActionLabel');
-            if (!label) return;
-            const dateVal = window.selectedDateStr || selectedDateStr || formatDateISO(new Date());
-            const parts = dateVal.split('-').map(Number);
-            if (parts.length !== 3 || parts.some(isNaN)) {
-                label.textContent = '현장 일정 등록';
-                return;
-            }
-            const [y, m, d] = parts;
-            const dateObj = new Date(y, m - 1, d);
-            const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
-            label.textContent = `${m}/${d}(${weekNames[dateObj.getDay()]}) 일정 등록`;
-        }
-
-        function openEventSheet(eventId = null, prefillDate = null, defaultType = 'CONFIRMED') {
-            if (accessMode !== 'admin') {
-                if (eventId) openViewDetailModal(eventId);
-                else showToast('보기 전용 모드에서는 일정을 등록할 수 없습니다.');
-                return;
-            }
-
-            const modal = document.getElementById('eventSheetModal');
-            if (!modal) return;
-            const deleteBtn = document.getElementById('btnDeleteEvent');
-            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const resolvedType = (typeof defaultType === 'string' && defaultType) ? defaultType : 'CONFIRMED';
-
-            const setVal = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.value = val;
-            };
-            const setText = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val;
-            };
-
-            if (eventId) {
-                const ev = calendarEventsData.find(item => item.id === eventId);
-                if (!ev) return;
-                setText('sheetTitle', '현장 일정 수정');
-                setVal('editEventId', ev.id);
-                setVal('inputProjectId', ev.projectId || '');
-                setVal('inputProjectSearch', ev.projectName || '');
-                renderCategoryChips(ev.category || eventCategoriesList[0] || '미팅');
-                setScheduleType(ev.scheduleType || 'CONFIRMED');
-                const baseDate = window.selectedDateStr || selectedDateStr || formatDateISO(new Date());
-                setVal('inputStartDate', ev.startDate || baseDate);
-                setVal('inputEndDate', ev.endDate || ev.startDate || baseDate);
-                setVal('inputTitle', ev.title || '');
-                setVal('inputObserver', ev.observer || '');
-                setVal('inputMemo', ev.memo || '');
-                if (deleteBtn) deleteBtn.classList.remove('hidden');
+            const proj = projectsData.find(p => p.id === projId);
+            if (!proj) return;
+            if (isProjectCompleted(proj)) {
+                await restoreProjectToActive(projId);
+                openProjectDetailModal(projId);
             } else {
-                setText('sheetTitle', '새 쏠라포스 현장 일정 등록');
-                setVal('editEventId', '');
-                setVal('inputProjectId', '');
-                setVal('inputProjectSearch', '');
-                renderCategoryChips(eventCategoriesList[0] || '미팅');
-                setScheduleType(resolvedType);
-                const fallbackDate = window.selectedDateStr || selectedDateStr || `${monthKey}-01`;
-                const targetDate = (typeof prefillDate === 'string' && prefillDate) ? prefillDate : fallbackDate;
-                setVal('inputStartDate', targetDate);
-                setVal('inputEndDate', targetDate);
-                setVal('inputTitle', '');
-                setVal('inputObserver', '');
-                setVal('inputMemo', '');
-                if (deleteBtn) deleteBtn.classList.add('hidden');
-            }
-
-            const dropdown = document.getElementById('projectDropdown');
-            if (dropdown) dropdown.classList.add('hidden');
-            modal.classList.remove('hidden');
-        }
-
-        function closeEventSheet() {
-            document.getElementById('eventSheetModal').classList.add('hidden');
-            document.getElementById('projectDropdown').classList.add('hidden');
-        }
-
-        function selectCategoryChip(cat) {
-            renderCategoryChips(cat);
-        }
-
-        function setScheduleType(type) {
-            const isTentative = type === 'TENTATIVE';
-            document.getElementById('inputScheduleType').value = isTentative ? 'TENTATIVE' : 'CONFIRMED';
-
-            const btnConf = document.getElementById('btnTypeConfirmed');
-            const btnTent = document.getElementById('btnTypeTentative');
-            const confFields = document.getElementById('confirmedFields');
-            const startInput = document.getElementById('inputStartDate');
-            const endInput = document.getElementById('inputEndDate');
-
-            if (isTentative) {
-                btnTent.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm';
-                btnConf.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
-                confFields.classList.add('hidden');
-                startInput.required = false;
-                endInput.required = false;
-                const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-                if (!startInput.value) startInput.value = `${monthKey}-01`;
-                if (!endInput.value) endInput.value = `${monthKey}-01`;
-            } else {
-                btnConf.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
-                btnTent.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
-                confFields.classList.remove('hidden');
-                startInput.required = true;
-                endInput.required = true;
+                openCompleteMonthModal(projId, true);
             }
         }
 
@@ -2552,11 +2562,17 @@
             const title = document.getElementById('inputTitle').value.trim();
             const observer = document.getElementById('inputObserver').value.trim();
             const memo = document.getElementById('inputMemo').value.trim();
-            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const defaultMonthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const tentativeMonthVal = (document.getElementById('inputTentativeMonth')?.value || '').trim() || defaultMonthKey;
 
-            let startDate = document.getElementById('inputStartDate').value || selectedDateStr || `${monthKey}-01`;
+            let startDate = document.getElementById('inputStartDate').value || selectedDateStr || `${defaultMonthKey}-01`;
             let endDate = document.getElementById('inputEndDate').value || startDate;
-            if (endDate < startDate) endDate = startDate;
+            if (scheduleType === 'TENTATIVE') {
+                startDate = `${tentativeMonthVal}-01`;
+                endDate = `${tentativeMonthVal}-01`;
+            } else if (endDate < startDate) {
+                endDate = startDate;
+            }
 
             const eventObj = {
                 id: editId || ('sp_evt_' + Date.now()),
@@ -2567,7 +2583,7 @@
                 scheduleType,
                 startDate,
                 endDate,
-                tentativeMonth: scheduleType === 'TENTATIVE' ? monthKey : '',
+                tentativeMonth: scheduleType === 'TENTATIVE' ? tentativeMonthVal : '',
                 tentativePeriod: scheduleType === 'TENTATIVE' ? '날짜 미정' : '',
                 observer,
                 memo,
@@ -2584,6 +2600,14 @@
                 currentYear = sy;
                 currentMonth = sm - 1;
                 syncSelectedDateGlobals();
+            } else {
+                const [ty, tm] = tentativeMonthVal.split('-').map(Number);
+                if (!isNaN(ty) && !isNaN(tm)) {
+                    currentYear = ty;
+                    currentMonth = tm - 1;
+                    selectedDateStr = `${tentativeMonthVal}-01`;
+                    syncSelectedDateGlobals();
+                }
             }
 
             renderAll();
@@ -2633,8 +2657,11 @@
             }
 
             const existingKw = getProjectKw(proj);
+            const isComp = isProjectCompleted(proj);
             document.getElementById('editProjId').value = proj.id;
-            document.getElementById('editProjStatus').value = isProjectCompleted(proj) ? 'COMPLETED' : 'ACTIVE';
+            document.getElementById('editProjStatus').value = isComp ? 'COMPLETED' : 'ACTIVE';
+            document.getElementById('editProjCompletedMonth').value = isComp ? getProjectCompletedMonth(proj) : getCurrentYearMonthStr();
+            toggleProjectCompletedMonthRow('edit');
             document.getElementById('editProjName').value = proj.name || '';
             document.getElementById('editProjKw').value = existingKw > 0 ? existingKw : '';
             document.getElementById('editProjAddress').value = proj.address || '';
@@ -2659,6 +2686,10 @@
             const editId = document.getElementById('editProjId').value.trim();
             const team = document.getElementById('editProjTeam').value;
             const status = document.getElementById('editProjStatus').value === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
+            const completedMonthRaw = document.getElementById('editProjCompletedMonth').value.trim();
+            const completedMonth = status === 'COMPLETED'
+                ? (/^\d{4}-\d{2}$/.test(completedMonthRaw) ? completedMonthRaw : getCurrentYearMonthStr())
+                : '';
             const name = document.getElementById('editProjName').value.trim();
             const kwRaw = document.getElementById('editProjKw').value.trim();
             const parsedKw = kwRaw === '' ? 0 : parseFloat(kwRaw);
@@ -2674,6 +2705,7 @@
                 ...projectsData[idx],
                 constructionTeam: team,
                 status,
+                completedMonth,
                 name,
                 capacityKw,
                 address,
@@ -2710,6 +2742,10 @@
 
             const team = document.getElementById('newProjTeam').value;
             const status = document.getElementById('newProjStatus').value === 'COMPLETED' ? 'COMPLETED' : 'ACTIVE';
+            const completedMonthRaw = document.getElementById('newProjCompletedMonth').value.trim();
+            const completedMonth = status === 'COMPLETED'
+                ? (/^\d{4}-\d{2}$/.test(completedMonthRaw) ? completedMonthRaw : getCurrentYearMonthStr())
+                : '';
             const name = document.getElementById('newProjName').value.trim();
             const kwRaw = document.getElementById('newProjKw').value.trim();
             let parsedKw = kwRaw === '' ? NaN : parseFloat(kwRaw);
@@ -2727,6 +2763,7 @@
                 id: 'sp_proj_' + Date.now(),
                 constructionTeam: team,
                 status,
+                completedMonth,
                 name,
                 capacityKw,
                 address,
@@ -2736,6 +2773,8 @@
 
             projectsData.unshift(newProj);
             document.getElementById('newProjStatus').value = 'ACTIVE';
+            document.getElementById('newProjCompletedMonth').value = '';
+            toggleProjectCompletedMonthRow('new');
             document.getElementById('newProjName').value = '';
             document.getElementById('newProjKw').value = '';
             document.getElementById('newProjAddress').value = '';
@@ -2784,6 +2823,7 @@
                     (p.constructionTeam || '').toLowerCase().includes(keyword) ||
                     (p.address || '').toLowerCase().includes(keyword) ||
                     (p.notes || '').toLowerCase().includes(keyword) ||
+                    formatCompletedMonthLabel(getProjectCompletedMonth(p)).includes(keyword) ||
                     String(getProjectKw(p)).includes(keyword)
                 )
                 : pool;
@@ -2796,19 +2836,20 @@
             listEl.innerHTML = filteredProjects.map(p => {
                 const kwVal = getProjectKw(p);
                 const completed = isProjectCompleted(p);
-                return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 ${completed ? 'bg-slate-50 dark:bg-zinc-800/40 opacity-75' : 'bg-white dark:bg-zinc-900'} flex items-start justify-between gap-2">
+                const compMonthText = completed ? `${formatCompletedMonthLabel(getProjectCompletedMonth(p))} 완료` : '진행중';
+                return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 ${completed ? 'bg-slate-50 dark:bg-zinc-800/40' : 'bg-white dark:bg-zinc-900'} flex items-start justify-between gap-2">
                 <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(p.constructionTeam || '쏠라포스')}</span>
                         ${kwVal > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">${formatKwValue(kwVal)} kW</span>` : ''}
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'}">${completed ? '완료' : '진행중'}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${completed ? 'bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'}">${escapeHtml(compMonthText)}</span>
                     </div>
                     <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</p>
                     ${p.address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(p.address)}</p>` : ''}
                     ${p.notes ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(p.notes)}</p>` : ''}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="toggleProjectStatusQuick('${p.id}')" class="px-2 py-1 rounded-lg ${completed ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'} text-[11px] font-bold">${completed ? '진행전환' : '완료처리'}</button>
+                    <button type="button" onclick="toggleProjectStatusQuick('${p.id}')" class="px-2 py-1 rounded-lg ${completed ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'} text-[11px] font-bold">${completed ? '진행전환' : '완료처리'}</button>
                     <button type="button" onclick="startEditProject('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[11px] font-bold">수정</button>
                     <button type="button" onclick="removeProject('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold">삭제</button>
                 </div>
@@ -2816,17 +2857,78 @@
             }).join('');
         }
 
-        async function toggleProjectStatusQuick(projId) {
+        function openCompleteMonthModal(projId, returnToDetail = false) {
+            if (accessMode !== 'admin') return;
+            const proj = projectsData.find(p => p.id === projId);
+            if (!proj) return;
+            completeModalReturnToDetail = Boolean(returnToDetail);
+            document.getElementById('completeModalProjId').value = proj.id;
+            document.getElementById('completeModalProjName').textContent = proj.name || '';
+            const kwVal = getProjectKw(proj);
+            document.getElementById('completeModalProjMeta').textContent = `${proj.constructionTeam || '쏠라포스'}${kwVal > 0 ? ` · ${formatKwValue(kwVal)} kW` : ''}`;
+            document.getElementById('completeModalMonthInput').value = isProjectCompleted(proj)
+                ? getProjectCompletedMonth(proj)
+                : getCurrentYearMonthStr();
+            document.getElementById('completeMonthModal').classList.remove('hidden');
+        }
+
+        function closeCompleteMonthModal() {
+            const modal = document.getElementById('completeMonthModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function confirmCompleteMonthSubmit(e) {
+            e.preventDefault();
+            if (accessMode !== 'admin') return;
+            const projId = document.getElementById('completeModalProjId').value.trim();
+            const ymRaw = document.getElementById('completeModalMonthInput').value.trim();
+            const completedMonth = /^\d{4}-\d{2}$/.test(ymRaw) ? ymRaw : getCurrentYearMonthStr();
+            const idx = projectsData.findIndex(p => p.id === projId);
+            if (idx < 0) return;
+
+            const updatedProj = {
+                ...projectsData[idx],
+                status: 'COMPLETED',
+                completedMonth,
+                updatedAt: Date.now()
+            };
+            projectsData[idx] = updatedProj;
+            closeCompleteMonthModal();
+            renderProjectManagerList();
+            renderAll();
+            if (completeModalReturnToDetail) {
+                openProjectDetailModal(projId);
+            }
+            await saveProjectToCloud(updatedProj);
+            showToast(`${formatCompletedMonthLabel(completedMonth)} 완료 현장으로 분류되었습니다.`);
+        }
+
+        async function restoreProjectToActive(projId) {
             if (accessMode !== 'admin') return;
             const idx = projectsData.findIndex(p => p.id === projId);
             if (idx < 0) return;
-            const nextStatus = isProjectCompleted(projectsData[idx]) ? 'ACTIVE' : 'COMPLETED';
-            const updatedProj = { ...projectsData[idx], status: nextStatus, updatedAt: Date.now() };
+            const updatedProj = {
+                ...projectsData[idx],
+                status: 'ACTIVE',
+                completedMonth: '',
+                updatedAt: Date.now()
+            };
             projectsData[idx] = updatedProj;
             renderProjectManagerList();
             renderAll();
             await saveProjectToCloud(updatedProj);
-            showToast(nextStatus === 'COMPLETED' ? '완료된 현장으로 이동되었습니다.' : '진행 중 현장으로 복원되었습니다.');
+            showToast('진행 중 현장으로 복원되었습니다.');
+        }
+
+        async function toggleProjectStatusQuick(projId) {
+            if (accessMode !== 'admin') return;
+            const proj = projectsData.find(p => p.id === projId);
+            if (!proj) return;
+            if (isProjectCompleted(proj)) {
+                await restoreProjectToActive(projId);
+            } else {
+                openCompleteMonthModal(projId, false);
+            }
         }
 
         async function removeProject(projId) {
@@ -2871,28 +2973,387 @@
             a.download = `쏠라포스_현장일정_${monthKey}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast(`${currentYear}년 ${currentMonth + 1}월 일정 CSV가 저장되었습니다.`);
+            showToast(`${monthKey} 일정 CSV가 저장되었습니다.`);
         }
 
-        function exportProjectsCSV() {
-            const searchInput = document.getElementById('mainProjectSearchInput');
+        let tentativeSectionCollapsed = false;
+
+        function toggleTentativeSection() {
+            tentativeSectionCollapsed = !tentativeSectionCollapsed;
+            const listEl = document.getElementById('tentativeList');
+            const btnEl = document.getElementById('btnToggleTentative');
+            if (listEl) listEl.classList.toggle('hidden', tentativeSectionCollapsed);
+            if (btnEl) btnEl.textContent = tentativeSectionCollapsed ? '펼치기' : '접기';
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear -= 1;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear += 1;
+            }
+            const daysInNewMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const prevDay = Number((selectedDateStr || '').split('-')[2]) || 1;
+            const clampedDay = Math.min(prevDay, daysInNewMonth);
+            selectedDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+            syncSelectedDateGlobals();
+            renderAll();
+        }
+
+        function goToday() {
+            const now = new Date();
+            currentYear = now.getFullYear();
+            currentMonth = now.getMonth();
+            selectedDateStr = formatDateISO(now);
+            syncSelectedDateGlobals();
+            renderAll();
+        }
+
+        function selectDate(dateStr) {
+            if (!dateStr) return;
+            selectedDateStr = dateStr;
+            const [y, m] = dateStr.split('-').map(Number);
+            if (!isNaN(y) && !isNaN(m)) {
+                currentYear = y;
+                currentMonth = m - 1;
+            }
+            syncSelectedDateGlobals();
+            renderAll();
+        }
+
+        function updateBottomBarLabel() {
+            const labelEl = document.getElementById('bottomActionLabel');
+            if (!labelEl || !selectedDateStr) return;
+            const parts = selectedDateStr.split('-').map(Number);
+            if (parts.length !== 3) return;
+            const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            labelEl.textContent = `${parts[1]}/${parts[2]}(${days[dObj.getDay()]}) 일정 등록`;
+        }
+
+        function renderCalendar() {
+            const monthTitleEl = document.getElementById('monthTitle');
+            const gridEl = document.getElementById('calendarGrid');
+            if (!gridEl) return;
+
+            if (monthTitleEl) {
+                monthTitleEl.textContent = `${currentYear}년 ${currentMonth + 1}월`;
+            }
+
+            const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+            const todayIso = formatDateISO(new Date());
+
+            const confirmedEvents = getFilteredEvents().filter(ev => ev.scheduleType !== 'TENTATIVE');
+
+            const cells = [];
+            for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+                const dayNum = prevMonthDays - i;
+                const py = currentMonth === 0 ? currentYear - 1 : currentYear;
+                const pm = currentMonth === 0 ? 12 : currentMonth;
+                const dateIso = `${py}-${String(pm).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                cells.push({ dateIso, dayNum, isCurrentMonth: false });
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateIso = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                cells.push({ dateIso, dayNum: d, isCurrentMonth: true });
+            }
+            const totalCells = Math.ceil(cells.length / 7) * 7;
+            let nextDay = 1;
+            while (cells.length < totalCells) {
+                const ny = currentMonth === 11 ? currentYear + 1 : currentYear;
+                const nm = currentMonth === 11 ? 1 : currentMonth + 2;
+                const dateIso = `${ny}-${String(nm).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}`;
+                cells.push({ dateIso, dayNum: nextDay, isCurrentMonth: false });
+                nextDay++;
+            }
+
+            gridEl.innerHTML = cells.map((cell, idx) => {
+                const dow = idx % 7;
+                const isSelected = cell.dateIso === selectedDateStr;
+                const isToday = cell.dateIso === todayIso;
+                const dayEvents = confirmedEvents.filter(ev => {
+                    const s = ev.startDate || '';
+                    const e = ev.endDate || s;
+                    return s && cell.dateIso >= s && cell.dateIso <= e;
+                });
+
+                let numColorClass = cell.isCurrentMonth
+                    ? (dow === 0 ? 'text-rose-500' : (dow === 6 ? 'text-blue-500' : 'text-slate-800 dark:text-zinc-200'))
+                    : 'text-slate-400 dark:text-zinc-500 opacity-60';
+
+                const dotsHtml = dayEvents.slice(0, 6).map(ev => {
+                    const dotColor = getCategoryDotClass(ev.category);
+                    return `<span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>`;
+                }).join('');
+
+                return `<button type="button" onclick="selectDate('${cell.dateIso}')"
+                    class="cal-cell text-left ${isSelected ? 'selected' : ''}">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px]' : numColorClass}">${cell.dayNum}</span>
+                        ${dayEvents.length > 0 ? `<span class="text-[9px] font-bold text-slate-400">${dayEvents.length}</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                        ${dotsHtml}
+                    </div>
+                </button>`;
+            }).join('');
+        }
+
+        function renderSelectedDatePanel() {
+            const titleEl = document.getElementById('selectedDateTitle');
+            const subEl = document.getElementById('selectedDateSub');
+            const listEl = document.getElementById('selectedDateList');
+            if (!listEl || !selectedDateStr) return;
+
+            const parts = selectedDateStr.split('-').map(Number);
+            const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            if (titleEl) {
+                titleEl.textContent = `${parts[0]}년 ${parts[1]}월 ${parts[2]}일 (${days[dObj.getDay()]})`;
+            }
+
+            const dayEvents = getFilteredEvents().filter(ev => {
+                if (ev.scheduleType === 'TENTATIVE') return false;
+                const s = ev.startDate || '';
+                const e = ev.endDate || s;
+                return s && selectedDateStr >= s && selectedDateStr <= e;
+            });
+
+            if (subEl) {
+                subEl.textContent = dayEvents.length > 0
+                    ? `총 ${dayEvents.length}건의 현장 일정이 등록되어 있습니다.`
+                    : '선택한 날짜의 쏠라포스 현장 일정 내역';
+            }
+
+            if (dayEvents.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 dark:text-zinc-500">등록된 확정 일정이 없습니다.</div>`;
+                return;
+            }
+
+            const isAdmin = accessMode === 'admin';
+            listEl.innerHTML = dayEvents.map(ev => {
+                const proj = projectsData.find(p => p.id === ev.projectId);
+                const teamName = proj?.constructionTeam || '쏠라포스';
+                const address = proj?.address || '';
+                const rangeText = ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} ~ ${ev.endDate}`;
+
+                return `<div onclick="${isAdmin ? `openEventSheet('${ev.id}')` : `openViewDetailModal('${ev.id}')`}"
+                    class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 space-y-1.5 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">${escapeHtml(teamName)}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 shrink-0">${escapeHtml(rangeText)}</span>
+                    </div>
+                    <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName)}</p>
+                    ${ev.title ? `<p class="text-xs font-medium text-slate-700 dark:text-zinc-200">${escapeHtml(ev.title)}</p>` : ''}
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span class="truncate">${escapeHtml(address)}</span>
+                        ${ev.observer ? `<span class="shrink-0 font-semibold">담당: ${escapeHtml(ev.observer)}</span>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderTentativePanel() {
+            const titleEl = document.getElementById('tentativeTitle');
+            const countEl = document.getElementById('tentativeCount');
+            const listEl = document.getElementById('tentativeList');
+            if (!listEl) return;
+
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            if (titleEl) {
+                titleEl.textContent = `${currentMonth + 1}월 예정 일정`;
+            }
+
+            const tentativeEvents = getFilteredEvents().filter(ev =>
+                ev.scheduleType === 'TENTATIVE' &&
+                ((ev.tentativeMonth || '').startsWith(monthKey) || (ev.startDate || '').startsWith(monthKey))
+            );
+
+            if (countEl) {
+                countEl.textContent = `${tentativeEvents.length}건`;
+            }
+
+            listEl.classList.toggle('hidden', tentativeSectionCollapsed);
+
+            if (tentativeEvents.length === 0) {
+                listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400 dark:text-zinc-500">${currentMonth + 1}월 예정 일정이 없습니다.</div>`;
+                return;
+            }
+
+            const isAdmin = accessMode === 'admin';
+            listEl.innerHTML = tentativeEvents.map(ev => {
+                const proj = projectsData.find(p => p.id === ev.projectId);
+                const teamName = proj?.constructionTeam || '쏠라포스';
+                const address = proj?.address || '';
+
+                return `<div onclick="${isAdmin ? `openEventSheet('${ev.id}')` : `openViewDetailModal('${ev.id}')`}"
+                    class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/60 space-y-1.5 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getCategoryPillClass(ev.category)}">${escapeHtml(ev.category)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">${escapeHtml(teamName)}</span>
+                        </div>
+                        ${isAdmin ? `<button type="button" onclick="event.stopPropagation(); openEventSheet('${ev.id}')"
+                            class="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-[11px] font-bold shrink-0">
+                            수정
+                        </button>` : ''}
+                    </div>
+                    <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(ev.projectName)}</p>
+                    ${ev.title ? `<p class="text-xs font-medium text-slate-700 dark:text-zinc-200">${escapeHtml(ev.title)}</p>` : ''}
+                    ${address ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(address)}</p>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function selectCategoryChip(categoryName) {
+            renderCategoryChips(categoryName);
+        }
+
+        function setScheduleType(type) {
+            const isTentative = type === 'TENTATIVE';
+            const typeInput = document.getElementById('inputScheduleType');
+            const btnConfirmed = document.getElementById('btnTypeConfirmed');
+            const btnTentative = document.getElementById('btnTypeTentative');
+            const confirmedFields = document.getElementById('confirmedFields');
+            const tentativeFields = document.getElementById('tentativeFields');
+            const startDateInput = document.getElementById('inputStartDate');
+            const endDateInput = document.getElementById('inputEndDate');
+
+            if (typeInput) typeInput.value = isTentative ? 'TENTATIVE' : 'CONFIRMED';
+
+            if (btnConfirmed && btnTentative) {
+                if (isTentative) {
+                    btnTentative.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm';
+                    btnConfirmed.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                } else {
+                    btnConfirmed.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
+                    btnTentative.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400';
+                }
+            }
+
+            if (confirmedFields) confirmedFields.classList.toggle('hidden', isTentative);
+            if (tentativeFields) tentativeFields.classList.toggle('hidden', !isTentative);
+            if (startDateInput) startDateInput.required = !isTentative;
+            if (endDateInput) endDateInput.required = !isTentative;
+        }
+
+        function openEventSheet(eventId = null, defaultDate = null, defaultScheduleType = 'CONFIRMED') {
+            if (accessMode !== 'admin') {
+                if (eventId) openViewDetailModal(eventId);
+                else showToast('보기 전용 모드에서는 일정을 등록할 수 없습니다.');
+                return;
+            }
+
+            const modal = document.getElementById('eventSheetModal');
+            const titleEl = document.getElementById('sheetTitle');
+            const deleteBtn = document.getElementById('btnDeleteEvent');
+            const dropdown = document.getElementById('projectDropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+
+            const defaultMonthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+
+            if (eventId) {
+                const ev = calendarEventsData.find(item => item.id === eventId);
+                if (!ev) return;
+
+                if (titleEl) titleEl.textContent = '현장 일정 수정';
+                if (deleteBtn) deleteBtn.classList.remove('hidden');
+
+                document.getElementById('editEventId').value = ev.id;
+                document.getElementById('inputProjectId').value = ev.projectId || '';
+                document.getElementById('inputProjectSearch').value = ev.projectName || '';
+                renderCategoryChips(ev.category || '미팅');
+                setScheduleType(ev.scheduleType === 'TENTATIVE' ? 'TENTATIVE' : 'CONFIRMED');
+                document.getElementById('inputStartDate').value = ev.startDate || selectedDateStr;
+                document.getElementById('inputEndDate').value = ev.endDate || ev.startDate || selectedDateStr;
+                document.getElementById('inputTentativeMonth').value = ev.tentativeMonth || (ev.startDate ? ev.startDate.slice(0, 7) : defaultMonthKey);
+                document.getElementById('inputTitle').value = ev.title || '';
+                document.getElementById('inputObserver').value = ev.observer || '';
+                document.getElementById('inputMemo').value = ev.memo || '';
+            } else {
+                if (titleEl) titleEl.textContent = '새 쏠라포스 현장 일정 등록';
+                if (deleteBtn) deleteBtn.classList.add('hidden');
+
+                const targetDate = defaultDate || selectedDateStr || formatDateISO(new Date());
+                document.getElementById('editEventId').value = '';
+                document.getElementById('inputProjectId').value = '';
+                document.getElementById('inputProjectSearch').value = '';
+                renderCategoryChips(eventCategoriesList[0] || '미팅');
+                setScheduleType(defaultScheduleType === 'TENTATIVE' ? 'TENTATIVE' : 'CONFIRMED');
+                document.getElementById('inputStartDate').value = targetDate;
+                document.getElementById('inputEndDate').value = targetDate;
+                document.getElementById('inputTentativeMonth').value = defaultMonthKey;
+                document.getElementById('inputTitle').value = '';
+                document.getElementById('inputObserver').value = '';
+                document.getElementById('inputMemo').value = '';
+            }
+
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeEventSheet() {
+            const modal = document.getElementById('eventSheetModal');
+            if (modal) modal.classList.add('hidden');
+            const dropdown = document.getElementById('projectDropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        function openEditProjectFromMain(projId) {
+            if (accessMode !== 'admin') return;
+            openProjectManager();
+            startEditProject(projId);
+        }
+
+        function copyTextWithToast(text, successMsg) {
+            if (!text) return;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || '복사되었습니다.');
+            } catch (e) {
+                showToast('복사에 실패했습니다.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function exportProjectsCSV(targetStatus = 'ACTIVE') {
+            const isCompletedExport = targetStatus === 'COMPLETED';
+            const searchInput = document.getElementById(isCompletedExport ? 'completedProjectSearchInput' : 'mainProjectSearchInput');
             const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const monthSelectEl = document.getElementById('completedMonthFilterSelect');
+            const selectedMonth = (isCompletedExport && monthSelectEl) ? monthSelectEl.value : 'ALL';
 
             const teamFilteredAll = projectsData.filter(p =>
                 appliedTeams.size === 0 || appliedTeams.has(p.constructionTeam || '쏠라포스')
             );
 
-            const targetPool = mainProjectStatusTab === 'COMPLETED'
+            const targetPool = isCompletedExport
                 ? teamFilteredAll.filter(p => isProjectCompleted(p))
                 : teamFilteredAll.filter(p => !isProjectCompleted(p));
 
             const filtered = targetPool.filter(p => {
+                const ym = isCompletedExport ? getProjectCompletedMonth(p) : '';
+                if (isCompletedExport && selectedMonth !== 'ALL' && ym !== selectedMonth) return false;
                 if (!keyword) return true;
                 return (
                     (p.name || '').toLowerCase().includes(keyword) ||
                     (p.constructionTeam || '').toLowerCase().includes(keyword) ||
                     (p.address || '').toLowerCase().includes(keyword) ||
                     (p.notes || '').toLowerCase().includes(keyword) ||
+                    (isCompletedExport && formatCompletedMonthLabel(ym).includes(keyword)) ||
                     String(getProjectKw(p)).includes(keyword)
                 );
             });
@@ -2902,12 +3363,16 @@
                 return;
             }
 
-            const statusTabLabel = mainProjectStatusTab === 'COMPLETED' ? '완료현장' : '진행중현장';
-            const headers = ['진행상태', '협력업체', '현장명', '현장규모(kW)', '현장주소', '특이사항', '연결일정건수', '연결된 현장 일정'];
+            const statusTabLabel = isCompletedExport
+                ? (selectedMonth === 'ALL' ? '완료현장_전체' : `완료현장_${selectedMonth}`)
+                : '진행중현장';
+            const headers = ['진행상태', '완료연월', '협력업체', '현장명', '현장규모(kW)', '현장주소', '특이사항', '연결일정건수', '연결된 현장 일정'];
             const csvLines = [
                 headers.join(','),
                 ...filtered.map(p => {
                     const kwVal = getProjectKw(p);
+                    const completed = isProjectCompleted(p);
+                    const ymLabel = completed ? formatCompletedMonthLabel(getProjectCompletedMonth(p)) : '';
                     const relatedEvents = calendarEventsData
                         .filter(ev => ev.projectId === p.id || ev.projectName === p.name)
                         .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
@@ -2923,7 +3388,8 @@
                     }).join(' / ');
 
                     return [
-                        isProjectCompleted(p) ? '완료' : '진행중',
+                        completed ? '완료' : '진행중',
+                        ymLabel,
                         p.constructionTeam || '쏠라포스',
                         p.name || '',
                         kwVal > 0 ? kwVal : '',
@@ -2987,6 +3453,78 @@
             toastTimer = setTimeout(() => { box.innerHTML = ''; }, 2400);
         }
 
+        // 휴대폰 뒤로 가기(브라우저/PWA 히스토리) 감지 및 종료 확인 팝업 제어
+        let allowAppExit = false;
+
+        function pushExitGuardState() {
+            try {
+                history.pushState({ solarposExitGuard: true }, '', location.href);
+            } catch (e) {}
+        }
+
+        function closeAnyOpenSheetFirst() {
+            const modals = [
+                { id: 'completeMonthModal', close: closeCompleteMonthModal },
+                { id: 'eventSheetModal', close: closeEventSheet },
+                { id: 'projectManagerModal', close: closeProjectManager },
+                { id: 'projectDetailModal', close: closeProjectDetailModal },
+                { id: 'viewDetailModal', close: closeViewDetailModal },
+                { id: 'roleSwitchModal', close: closeRoleSwitchModal }
+            ];
+            for (const item of modals) {
+                const el = document.getElementById(item.id);
+                if (el && !el.classList.contains('hidden')) {
+                    item.close();
+                    return true;
+                }
+            }
+            if (activePopover) {
+                cancelFilterPopover(activePopover);
+                return true;
+            }
+            return false;
+        }
+
+        function openExitConfirmModal() {
+            const modal = document.getElementById('exitConfirmModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function cancelExitApp() {
+            const modal = document.getElementById('exitConfirmModal');
+            if (modal) modal.classList.add('hidden');
+            pushExitGuardState();
+        }
+
+        function confirmExitApp() {
+            const modal = document.getElementById('exitConfirmModal');
+            if (modal) modal.classList.add('hidden');
+            allowAppExit = true;
+            try {
+                window.close();
+            } catch (e) {}
+            history.back();
+        }
+
+        window.addEventListener('popstate', () => {
+            if (allowAppExit) return;
+
+            // 열려 있는 팝업/바텀시트가 있다면 먼저 닫고 현재 화면 유지
+            if (closeAnyOpenSheetFirst()) {
+                pushExitGuardState();
+                return;
+            }
+
+            // 종료 확인 팝업이 이미 열려 있는 상태에서 한 번 더 뒤로 가기를 누른 경우 유지
+            const exitModal = document.getElementById('exitConfirmModal');
+            if (exitModal && !exitModal.classList.contains('hidden')) {
+                pushExitGuardState();
+                return;
+            }
+
+            openExitConfirmModal();
+        });
+
         window.toggleFilterPopover = toggleFilterPopover;
         window.onDraftCheckboxChange = onDraftCheckboxChange;
         window.resetDraftFilter = resetDraftFilter;
@@ -2999,6 +3537,7 @@
         window.selectDate = selectDate;
         window.exportCalendarCSV = exportCalendarCSV;
         window.exportProjectsCSV = exportProjectsCSV;
+        window.toggleTentativeSection = toggleTentativeSection;
         window.toggleTheme = toggleTheme;
         window.toggleAccessMode = toggleAccessMode;
         window.closeRoleSwitchModal = closeRoleSwitchModal;
@@ -3023,17 +3562,25 @@
         window.cancelEditProject = cancelEditProject;
         window.handleUpdateProject = handleUpdateProject;
         window.toggleProjectStatusQuick = toggleProjectStatusQuick;
+        window.openCompleteMonthModal = openCompleteMonthModal;
+        window.closeCompleteMonthModal = closeCompleteMonthModal;
+        window.confirmCompleteMonthSubmit = confirmCompleteMonthSubmit;
+        window.toggleProjectCompletedMonthRow = toggleProjectCompletedMonthRow;
         window.removeProject = removeProject;
-        window.setMainProjectStatusTab = setMainProjectStatusTab;
         window.setManagerProjectStatusTab = setManagerProjectStatusTab;
         window.toggleMainProjectsSection = toggleMainProjectsSection;
+        window.toggleCompletedMonthsExpand = toggleCompletedMonthsExpand;
+        window.selectCompletedMonthTile = selectCompletedMonthTile;
         window.clearMainProjectSearch = clearMainProjectSearch;
         window.renderMainProjectsList = renderMainProjectsList;
+        window.renderCompletedProjectsList = renderCompletedProjectsList;
         window.openProjectDetailModal = openProjectDetailModal;
         window.closeProjectDetailModal = closeProjectDetailModal;
         window.toggleProjectStatusFromDetail = toggleProjectStatusFromDetail;
         window.copyTextWithToast = copyTextWithToast;
         window.openEditProjectFromMain = openEditProjectFromMain;
+        window.cancelExitApp = cancelExitApp;
+        window.confirmExitApp = confirmExitApp;
 
         (function initApp() {
             let savedTheme = false;
@@ -3041,6 +3588,7 @@
             if (savedTheme) document.documentElement.classList.add('dark');
             updateThemeIcons(savedTheme);
 
+            pushExitGuardState();
             syncSelectedDateGlobals();
             loadLocalFallbackData();
             renderLegendBar();
